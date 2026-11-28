@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -16,7 +17,16 @@ class ProfileController extends Controller
         $user = Auth::user();
         abort_if($user->role !== Role::PEMILIK, 403);
 
-        return view('pemilik.profile.edit', compact('user'));
+        if (! $user->telegram_chat_id && ! $user->telegram_link_token) {
+            $user->update(['telegram_link_token' => 'usr_' . Str::random(24)]);
+        }
+
+        $botUsername = config('services.telegram.bot_username');
+        $telegramLink = ($botUsername && $user->telegram_link_token)
+            ? "https://t.me/{$botUsername}?start={$user->telegram_link_token}"
+            : null;
+
+        return view('pemilik.profile.edit', compact('user', 'botUsername', 'telegramLink'));
     }
 
     public function update(Request $request)
@@ -43,7 +53,7 @@ class ProfileController extends Controller
             'email' => $validated['email'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
@@ -51,5 +61,19 @@ class ProfileController extends Controller
 
         return redirect()->route('pemilik.profile.edit')
             ->with('success', 'Profil pemilik berhasil diperbarui.');
+    }
+
+    public function unlinkTelegram()
+    {
+        $user = Auth::user();
+        abort_if($user->role !== Role::PEMILIK, 403);
+
+        $user->update([
+            'telegram_chat_id' => null,
+            'telegram_link_token' => 'usr_' . Str::random(24),
+        ]);
+
+        return redirect()->route('pemilik.profile.edit')
+            ->with('success', 'Tautan akun Telegram berhasil diputuskan.');
     }
 }

@@ -24,7 +24,7 @@
             @csrf
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Email</label>
-                <input type="email" name="email" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
+                <input type="email" name="email" value="{{ old('email') }}" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
             </div>
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700">Password</label>
