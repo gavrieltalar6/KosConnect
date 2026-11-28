@@ -154,6 +154,163 @@
             </div>
         </form>
     </div>
+
+    <!-- Card Pemulihan Password via Telegram -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden">
+        <div class="bg-indigo-700 px-6 py-4 flex items-center justify-between gap-3 text-white">
+            <div class="flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-indigo-200 fill-current shrink-0" viewBox="0 0 24 24">
+                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.34-.674.34l.205-3.05 5.566-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.538-.196 1.006.128.832.894z"/>
+                </svg>
+                <div>
+                    <h4 class="text-base font-bold text-white">Pemulihan Password via Telegram</h4>
+                    <p class="text-xs text-indigo-100">Cadangan akses jika Anda lupa password akun pemilik.</p>
+                </div>
+            </div>
+            @if($user->telegram_chat_id)
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/40 shrink-0">
+                    Terhubung
+                </span>
+            @else
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-100 border border-amber-300/40 shrink-0">
+                    Belum Terhubung
+                </span>
+            @endif
+        </div>
+
+        <div class="p-6 space-y-4">
+            <!-- Status Koneksi -->
+            <div class="p-4 rounded-xl border {{ $user->telegram_chat_id ? 'bg-blue-50/50 border-blue-200' : 'bg-amber-50/50 border-amber-200' }}">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl {{ $user->telegram_chat_id ? 'bg-blue-600 text-white' : 'bg-amber-500 text-white' }} flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.34-.674.34l.205-3.05 5.566-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.538-.196 1.006.128.832.894z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h5 class="text-sm font-bold text-gray-900">Integrasi Bot Telegram</h5>
+                                @if($user->telegram_chat_id)
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                        Sudah Terhubung
+                                    </span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                        Belum Terhubung
+                                    </span>
+                                @endif
+                            </div>
+
+                            @if($user->telegram_chat_id)
+                                <p class="text-xs text-gray-600 mt-1">
+                                    ID Chat Telegram: <span class="font-mono font-semibold text-gray-800">{{ $user->telegram_chat_id }}</span>
+                                </p>
+                            @else
+                                <p class="text-xs text-amber-800 mt-1">
+                                    Klik tombol di samping untuk membuka bot KosConnect di Telegram, lalu tekan tombol <strong>Start</strong>.
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="shrink-0">
+                        @if($user->telegram_chat_id)
+                            <button type="button"
+                                    onclick="openDisconnectOwnerTelegramModal()"
+                                    class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 hover:border-red-300 text-xs font-bold rounded-lg shadow-2xs transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                </svg>
+                                Putuskan Telegram
+                            </button>
+                        @elseif($telegramLink)
+                            <a href="{{ $telegramLink }}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition hover:scale-105 active:scale-95">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.34-.674.34l.205-3.05 5.566-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.538-.196 1.006.128.832.894z"/></svg>
+                                Hubungkan ke Bot Telegram
+                            </a>
+                        @else
+                            <span class="text-xs font-semibold text-red-600">
+                                Bot Telegram belum dikonfigurasi (.env)
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panduan Perintah /resetpass -->
+            <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-4 space-y-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-gray-800 uppercase tracking-wider">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Cara Reset Password Jika Lupa
+                </div>
+                <ol class="text-xs text-gray-600 space-y-1.5 list-decimal list-inside leading-relaxed">
+                    <li>Pastikan akun Telegram Anda sudah <strong>Terhubung</strong> pada bagian di atas.</li>
+                    <li>Buka chat dengan bot Telegram KosConnect{{ $botUsername ? " (@{$botUsername})" : '' }}, lalu kirim perintah <code class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-bold">/resetpass</code>.</li>
+                    <li>Sistem akan langsung mengubah password akun pemilik menjadi <strong>kode acak 8 karakter</strong> dan mengirimkannya ke chat Telegram Anda.</li>
+                    <li>Gunakan kode tersebut untuk login ke KosConnect, lalu segera ubah kembali password Anda di halaman ini.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Putuskan Telegram Pemilik -->
+<div id="disconnectOwnerTelegramModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="disconnect-owner-telegram-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4 py-6 text-center">
+        <div id="disconnectOwnerTelegramBackdrop"
+             onclick="closeDisconnectOwnerTelegramModal()"
+             class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+
+        <div id="disconnectOwnerTelegramPanel"
+             class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-left transform opacity-0 scale-95 translate-y-4 transition-all duration-300">
+            <div class="bg-indigo-700 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                    <h3 id="disconnect-owner-telegram-title" class="text-base font-bold text-white">
+                        Putuskan Koneksi Telegram
+                    </h3>
+                </div>
+                <button type="button" onclick="closeDisconnectOwnerTelegramModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-3">
+                <p class="text-sm text-gray-700 leading-relaxed">
+                    Apakah Anda yakin ingin memutuskan koneksi akun Telegram (<span class="font-mono font-semibold text-gray-900">{{ $user->telegram_chat_id }}</span>) dari akun Pemilik?
+                </p>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 leading-relaxed">
+                    Setelah diputuskan, perintah <code class="font-mono font-bold">/resetpass</code> di Telegram tidak akan berfungsi sampai Anda menghubungkan akun Telegram kembali.
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
+                <button type="button"
+                        onclick="closeDisconnectOwnerTelegramModal()"
+                        class="px-4 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition cursor-pointer">
+                    Batal
+                </button>
+                <form action="{{ route('pemilik.profile.telegram.disconnect') }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition cursor-pointer">
+                        Ya, Putuskan Koneksi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -199,5 +356,34 @@
 
     pwInput.addEventListener('input', checkPasswordMatch);
     pwConfirmInput.addEventListener('input', checkPasswordMatch);
+
+    function openDisconnectOwnerTelegramModal() {
+        const modal = document.getElementById('disconnectOwnerTelegramModal');
+        const backdrop = document.getElementById('disconnectOwnerTelegramBackdrop');
+        const panel = document.getElementById('disconnectOwnerTelegramPanel');
+
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
+                panel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            });
+        });
+    }
+
+    function closeDisconnectOwnerTelegramModal() {
+        const modal = document.getElementById('disconnectOwnerTelegramModal');
+        const backdrop = document.getElementById('disconnectOwnerTelegramBackdrop');
+        const panel = document.getElementById('disconnectOwnerTelegramPanel');
+
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+        panel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
 </script>
 @endsection

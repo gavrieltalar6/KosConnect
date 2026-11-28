@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\Role;
 use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -58,11 +61,33 @@ class TelegramBotService
             return;
         }
 
-        $this->reply($chatId, "Halo! Saya bot pengingat iuran *KosConnect*.\n\nKetik /start untuk menghubungkan akun Anda, atau /stop untuk berhenti menerima pengingat.");
+        if (str_starts_with($text, '/resetpass')) {
+            $this->handleOwnerResetPassword($chatId);
+
+            return;
+        }
+
+        $this->reply($chatId, "Halo! Saya bot *KosConnect*.\n\n• Penghuni: ketik /start untuk menghubungkan akun pengingat iuran, atau /stop untuk berhenti.\n• Pemilik: hubungkan akun lewat halaman *Profil Pemilik*, lalu ketik /resetpass jika lupa password.");
     }
 
     protected function linkByToken(int $chatId, string $token): void
     {
+        if (str_starts_with($token, 'pemilik_')) {
+            $user = User::where('telegram_link_token', $token)
+                ->where('role', Role::PEMILIK)
+                ->first();
+
+            if (! $user) {
+                $this->reply($chatId, 'Tautan tidak valid atau sudah kedaluwarsa. Silakan buka lagi halaman *Profil Pemilik* di aplikasi KosConnect dan tekan tombol hubungkan.');
+
+                return;
+            }
+
+            $this->completeOwnerLink($user, $chatId);
+
+            return;
+        }
+
         $tenant = Tenant::where('telegram_link_token', $token)->first();
 
         if (! $tenant) {
@@ -136,6 +161,72 @@ class TelegramBotService
         $this->reply(
             $chatId,
             'Akun Telegram Anda telah diputuskan dari halaman *Pengingat Iuran* di KosConnect. Ketik /start atau hubungkan kembali lewat aplikasi jika ingin menerima pengingat lagi.',
+            true
+        );
+    }
+
+    public function notifyOwnerUnlinkedFromWeb(int $chatId): void
+    {
+        $this->reply(
+            $chatId,
+            'Koneksi Telegram untuk akun *Pemilik KosConnect* telah diputuskan dari halaman *Profil Pemilik*. Anda dapat menghubungkannya kembali kapan saja melalui aplikasi.',
+            true
+        );
+    }
+
+    protected function completeOwnerLink(User $user, int $chatId): void
+    {
+        User::where('telegram_chat_id', $chatId)->where('id', '!=', $user->id)
+            ->update(['telegram_chat_id' => null]);
+
+        $user->update(['telegram_chat_id' => $chatId]);
+
+        $this->reply(
+            $chatId,
+            "✅ Akun Telegram berhasil terhubung ke akun *Pemilik* (*{$this->escape($user->name)}*)!\n\n"
+            . 'Jika suatu saat Anda lupa password, kirim perintah /resetpass di chat ini untuk mendapatkan password sementara 8 karakter.',
+            true
+        );
+    }
+
+    protected function handleOwnerResetPassword(int $chatId): void
+    {
+        $user = User::where('telegram_chat_id', $chatId)
+            ->where('role', Role::PEMILIK)
+            ->first();
+
+        if (! $user) {
+            $this->reply(
+                $chatId,
+                "❌ Akun Telegram ini belum terhubung dengan akun *Pemilik* KosConnect.\n\nSilakan hubungkan terlebih dahulu melalui halaman *Profil Pemilik* di aplikasi KosConnect."
+            );
+
+            return;
+        }
+
+        if (! $user->is_active) {
+            $this->reply($chatId, 'Akun pemilik ini sedang berstatus nonaktif dan tidak dapat mereset password.');
+
+            return;
+        }
+
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+        $newPassword = '';
+        $maxIndex = strlen($chars) - 1;
+        for ($i = 0; $i < 8; $i++) {
+            $newPassword .= $chars[random_int(0, $maxIndex)];
+        }
+
+        $user->password = Hash::make($newPassword);
+        $user->save();
+
+        $this->reply(
+            $chatId,
+            "🔐 *RESET PASSWORD PEMILIK BERHASIL*\n\n"
+            . "Akun: *{$this->escape($user->name)}* (`{$user->email}`)\n"
+            . "Password baru Anda:\n\n"
+            . "`{$newPassword}`\n\n"
+            . 'Silakan gunakan kode di atas untuk login ke KosConnect, lalu segera ubah kembali password Anda melalui menu *Profil Pemilik*.',
             true
         );
     }

@@ -62,6 +62,7 @@ Route::middleware(['role:pemilik'])->prefix('pemilik')->name('pemilik.')->group(
     // Profil Pemilik
     Route::get('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/telegram/disconnect', [\App\Http\Controllers\Pemilik\ProfileController::class, 'disconnectTelegram'])->name('profile.telegram.disconnect');
 });
 
 Route::middleware(['role:pengurus'])->prefix('pengurus')->name('pengurus.')->group(function () {
