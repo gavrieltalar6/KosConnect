@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\TelegramBotService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class TelegramPollCommand extends Command
 {
@@ -23,7 +24,16 @@ class TelegramPollCommand extends Command
         }
 
         // getUpdates tidak bisa dipakai bersamaan dengan webhook aktif
-        Http::post("https://api.telegram.org/bot{$token}/deleteWebhook");
+        try {
+            $del = Http::timeout(10)->post("https://api.telegram.org/bot{$token}/deleteWebhook");
+            if (! $del->successful()) {
+                $this->warn('deleteWebhook gagal: ' . $del->body());
+            }
+        } catch (\Throwable $e) {
+            $this->error('Gagal menghubungi Telegram API: ' . $e->getMessage());
+
+            return self::FAILURE;
+        }
 
         $this->info('Bot mendengarkan pesan... (Ctrl+C untuk berhenti)');
         $offset = 0;
@@ -42,10 +52,23 @@ class TelegramPollCommand extends Command
                 continue;
             }
 
+            if (! $res->successful()) {
+                $this->warn('Telegram getUpdates error (' . $res->status() . '): ' . $res->body());
+                sleep(3);
+
+                continue;
+            }
+
             foreach ($res->json('result', []) as $update) {
                 $offset = $update['update_id'] + 1;
-                $bot->handleUpdate($update);
-                $this->line('Update #' . $update['update_id'] . ' diproses');
+
+                try {
+                    $bot->handleUpdate($update);
+                    $this->line('Update #' . $update['update_id'] . ' diproses');
+                } catch (\Throwable $e) {
+                    Log::error('TelegramPollCommand update error: ' . $e->getMessage(), ['update' => $update]);
+                    $this->error('Gagal memproses update #' . $update['update_id'] . ': ' . $e->getMessage());
+                }
             }
         }
     }

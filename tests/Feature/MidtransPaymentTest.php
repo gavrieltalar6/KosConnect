@@ -23,7 +23,11 @@ class MidtransPaymentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.midtrans.server_key' => self::SERVER_KEY, 'services.midtrans.client_key' => 'SB-Mid-client-test']);
+        config([
+            'services.midtrans.server_key' => self::SERVER_KEY,
+            'services.midtrans.signature_key' => self::SERVER_KEY,
+            'services.midtrans.client_key' => 'SB-Mid-client-test',
+        ]);
     }
 
     private function makeTenantWithInvoice(string $email = 'p@test.com'): array

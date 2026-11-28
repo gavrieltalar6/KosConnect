@@ -38,7 +38,7 @@ class WillyTasksTest extends TestCase
         ]);
     }
 
-    private function createPenghuni(Room $room = null): array
+    private function createPenghuni(?Room $room = null): array
     {
         $user = User::create([
             'name' => 'Penghuni Test',
