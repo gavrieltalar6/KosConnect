@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'KosConnect') }} - @yield('title')</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-100 font-sans">
@@ -13,8 +14,11 @@
         <!-- Sidebar -->
         <aside class="w-64 bg-indigo-700 text-white flex flex-col shrink-0">
 
-            <div class="p-6 text-2xl font-bold border-b border-indigo-600">
-                {{ config('app.name') }}
+            <div class="p-6 border-b border-indigo-600 flex flex-col items-center">
+                <img src="{{ asset('images/logo.png') }}"
+                     alt="KosConnect Logo"
+                     class="w-4/5 object-contain mb-3 rounded-lg">
+                <span class="text-2xl font-bold tracking-wide">{{ config('app.name') }}</span>
             </div>
 
             <nav class="flex-grow p-4 space-y-2">

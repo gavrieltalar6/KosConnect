@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pemilik;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Services\TelegramBotService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -63,17 +64,25 @@ class ProfileController extends Controller
             ->with('success', 'Profil pemilik berhasil diperbarui.');
     }
 
-    public function unlinkTelegram()
+    public function disconnectTelegram(TelegramBotService $bot)
     {
         $user = Auth::user();
         abort_if($user->role !== Role::PEMILIK, 403);
 
-        $user->update([
-            'telegram_chat_id' => null,
-            'telegram_link_token' => 'usr_' . Str::random(24),
-        ]);
+        if (!$user->telegram_chat_id) {
+            return redirect()->route('pemilik.profile.edit')
+                ->with('error', 'Akun Telegram Anda saat ini belum terhubung.');
+        }
+
+        $oldChatId = (int) $user->telegram_chat_id;
+
+        $user->telegram_chat_id = null;
+        $user->telegram_link_token = 'pemilik_' . Str::random(24);
+        $user->save();
+
+        $bot->notifyOwnerUnlinkedFromWeb($oldChatId);
 
         return redirect()->route('pemilik.profile.edit')
-            ->with('success', 'Tautan akun Telegram berhasil diputuskan.');
+            ->with('success', 'Koneksi akun Telegram berhasil diputuskan. Anda dapat menghubungkannya kembali kapan saja.');
     }
 }

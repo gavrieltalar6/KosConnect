@@ -159,15 +159,24 @@
                     </div>
                 </div>
 
-                @if($telegramLink && !$tenant->telegram_chat_id)
-                    <div class="shrink-0">
+                <div class="shrink-0">
+                    @if($tenant->telegram_chat_id)
+                        <button type="button"
+                                onclick="openDisconnectTelegramModal()"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 hover:border-red-300 text-xs font-bold rounded-lg shadow-2xs transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                            </svg>
+                            Putuskan Telegram
+                        </button>
+                    @elseif($telegramLink)
                         <a href="{{ $telegramLink }}" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition hover:scale-105 active:scale-95">
                             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.34-.674.34l.205-3.05 5.566-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.538-.196 1.006.128.832.894z"/></svg>
                             Hubungkan ke Bot Telegram
                         </a>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </div>
         </div>
     </div>
@@ -290,4 +299,95 @@
         @endif
     </div>
 </div>
+
+<!-- Modal Konfirmasi Putuskan Telegram -->
+<div id="disconnectTelegramModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="disconnect-telegram-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4 py-6 text-center">
+        <!-- Backdrop -->
+        <div id="disconnectTelegramBackdrop"
+             onclick="closeDisconnectTelegramModal()"
+             class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+
+        <!-- Panel Modal -->
+        <div id="disconnectTelegramPanel"
+             class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-left transform opacity-0 scale-95 translate-y-4 transition-all duration-300">
+            <!-- Header -->
+            <div class="bg-indigo-700 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                    <h3 id="disconnect-telegram-title" class="text-base font-bold text-white">
+                        Putuskan Koneksi Telegram
+                    </h3>
+                </div>
+                <button type="button" onclick="closeDisconnectTelegramModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 space-y-3">
+                <p class="text-sm text-gray-700 leading-relaxed">
+                    Apakah Anda yakin ingin memutuskan koneksi akun Telegram (<span class="font-mono font-semibold text-gray-900">{{ $tenant->telegram_chat_id }}</span>) dari KosConnect?
+                </p>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 leading-relaxed">
+                    Setelah diputuskan, Anda tidak akan menerima notifikasi pengingat iuran lewat Telegram sampai Anda menghubungkan akun Telegram kembali.
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
+                <button type="button"
+                        onclick="closeDisconnectTelegramModal()"
+                        class="px-4 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition cursor-pointer">
+                    Batal
+                </button>
+                <form action="{{ route('penghuni.reminders.telegram.disconnect') }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition cursor-pointer">
+                        Ya, Putuskan Koneksi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDisconnectTelegramModal() {
+        const modal = document.getElementById('disconnectTelegramModal');
+        const backdrop = document.getElementById('disconnectTelegramBackdrop');
+        const panel = document.getElementById('disconnectTelegramPanel');
+
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
+                panel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            });
+        });
+    }
+
+    function closeDisconnectTelegramModal() {
+        const modal = document.getElementById('disconnectTelegramModal');
+        const backdrop = document.getElementById('disconnectTelegramBackdrop');
+        const panel = document.getElementById('disconnectTelegramPanel');
+
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+        panel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+</script>
 @endsection

@@ -62,7 +62,7 @@ Route::middleware(['role:pemilik'])->prefix('pemilik')->name('pemilik.')->group(
     // Profil Pemilik & Tautan Telegram
     Route::get('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile/telegram', [\App\Http\Controllers\Pemilik\ProfileController::class, 'unlinkTelegram'])->name('profile.telegram.unlink');
+    Route::delete('/profile/telegram/disconnect', [\App\Http\Controllers\Pemilik\ProfileController::class, 'disconnectTelegram'])->name('profile.telegram.disconnect');
 });
 
 Route::middleware(['role:pengurus'])->prefix('pengurus')->name('pengurus.')->group(function () {
@@ -102,6 +102,7 @@ Route::middleware(['role:penghuni'])->prefix('penghuni')->name('penghuni.')->gro
     // Pengingat Iuran (hubungkan Telegram & saklar on/off)
     Route::get('/reminders', [\App\Http\Controllers\Penghuni\ReminderController::class, 'index'])->name('reminders.index');
     Route::patch('/reminders/toggle', [\App\Http\Controllers\Penghuni\ReminderController::class, 'toggle'])->name('reminders.toggle');
+    Route::delete('/reminders/telegram/disconnect', [\App\Http\Controllers\Penghuni\ReminderController::class, 'disconnectTelegram'])->name('reminders.telegram.disconnect');
     Route::post('/invoices/{invoice}/snap-token', [PenghuniInvoiceController::class, 'snapToken'])->name('invoices.snap-token');
     Route::get('/cleaning', [\App\Http\Controllers\Penghuni\CleaningScheduleController::class, 'index'])->name('cleaning.index');
     Route::get('/cleaning/report', [\App\Http\Controllers\Penghuni\CleaningScheduleController::class, 'report'])->name('cleaning.report');
