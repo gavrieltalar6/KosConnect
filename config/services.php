@@ -36,8 +36,9 @@ return [
     ],
 
     'telegram' => [
-        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
-        'bot_username' => env('TELEGRAM_BOT_USERNAME'),
+        'bot_token' => trim((string) env('TELEGRAM_BOT_TOKEN', '')) ?: null,
+        'bot_username' => trim((string) env('TELEGRAM_BOT_USERNAME', '')) ?: null,
+        'webhook_secret' => trim((string) env('TELEGRAM_WEBHOOK_SECRET', '')) ?: null,
     ],
 
     'midtrans' => [

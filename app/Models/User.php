@@ -20,6 +20,8 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'telegram_chat_id',
+        'telegram_link_token',
     ];
 
     protected $hidden = [
@@ -30,6 +32,7 @@ class User extends Authenticatable
     protected $casts = [
         'role' => Role::class,
         'is_active' => 'boolean',
+        'telegram_chat_id' => 'integer',
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];

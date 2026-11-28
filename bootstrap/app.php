@@ -16,11 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);
 
-        // ➕ Tambahkan pengecualian CSRF untuk webhook Midtrans
-        $middleware->validateCsrfTokens(except: [
-            'midtrans/notification',
-        ]);
-                // ➕ Tambahkan pengecualian CSRF untuk webhook Midtrans & Telegram
+        // Pengecualian CSRF untuk webhook Midtrans & Telegram
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
             'telegram/webhook',
