@@ -131,6 +131,15 @@ class TelegramBotService
         );
     }
 
+    public function notifyUnlinkedFromWeb(int $chatId): void
+    {
+        $this->reply(
+            $chatId,
+            'Akun Telegram Anda telah diputuskan dari halaman *Pengingat Iuran* di KosConnect. Ketik /start atau hubungkan kembali lewat aplikasi jika ingin menerima pengingat lagi.',
+            true
+        );
+    }
+
     protected function unlink(int $chatId): void
     {
         $count = Tenant::where('telegram_chat_id', $chatId)->update(['telegram_chat_id' => null]);

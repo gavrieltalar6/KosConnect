@@ -101,6 +101,7 @@ Route::middleware(['role:penghuni'])->prefix('penghuni')->name('penghuni.')->gro
     // Pengingat Iuran (hubungkan Telegram & saklar on/off)
     Route::get('/reminders', [\App\Http\Controllers\Penghuni\ReminderController::class, 'index'])->name('reminders.index');
     Route::patch('/reminders/toggle', [\App\Http\Controllers\Penghuni\ReminderController::class, 'toggle'])->name('reminders.toggle');
+    Route::delete('/reminders/telegram/disconnect', [\App\Http\Controllers\Penghuni\ReminderController::class, 'disconnectTelegram'])->name('reminders.telegram.disconnect');
     Route::post('/invoices/{invoice}/snap-token', [PenghuniInvoiceController::class, 'snapToken'])->name('invoices.snap-token');
     Route::get('/cleaning', [\App\Http\Controllers\Penghuni\CleaningScheduleController::class, 'index'])->name('cleaning.index');
     Route::get('/cleaning/report', [\App\Http\Controllers\Penghuni\CleaningScheduleController::class, 'report'])->name('cleaning.report');
