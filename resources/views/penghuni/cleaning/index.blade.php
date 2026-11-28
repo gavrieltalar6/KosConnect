@@ -3,12 +3,12 @@
 @section('header', 'Riwayat Pengajuan Kebersihan')
 
 @section('content')
-<div class="bg-white p-6 rounded shadow">
+<div class="bg-white p-4 sm:p-6 rounded shadow">
 
     {{-- NOTIFIKASI JIKA BELUM MEMILIKI KAMAR AKTIF --}}
     
 @if(!$hasActiveRoom)
-    <div class="mb-6 flex items-start gap-4 p-5"
+    <div class="mb-6 flex items-start gap-3 sm:gap-4 p-4 sm:p-5"
          style="
             background-color: #ffffff;
             border: 1px solid #111111;
@@ -17,7 +17,7 @@
 
         <div class="flex-shrink-0 rounded-lg bg-red-100 p-2">
             <svg xmlns="http://www.w3.org/2000/svg"
-                 class="h-8 w-8 text-red-600"
+                 class="h-7 w-7 sm:h-8 sm:w-8 text-red-600"
                  fill="none"
                  viewBox="0 0 24 24"
                  stroke="currentColor"
@@ -29,11 +29,11 @@
         </div>
 
         <div>
-            <h3 class="font-semibold text-red-700">
+            <h3 class="font-semibold text-red-700 text-sm sm:text-base">
                 Anda belum terdaftar pada kamar aktif.
             </h3>
 
-            <p class="mt-1 text-sm text-red-700">
+            <p class="mt-1 text-xs sm:text-sm text-red-700">
                 Harap hubungi pengurus atau pemilik kos sebelum membuat permintaan pembersihan kamar.
             </p>
         </div>
@@ -41,12 +41,12 @@
 @endif
 
 
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
         <h3 class="text-lg font-semibold">Riwayat Pengajuan</h3>
 
         @if($hasActiveRoom)
             <a href="{{ route('penghuni.cleaning.create') }}"
-               class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+               class="w-full sm:w-auto text-center bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
                 Ajukan Jadwal Baru
             </a>
         @endif

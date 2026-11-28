@@ -68,7 +68,7 @@
     </div>
 
     <!-- Main Card -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-6 space-y-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4 sm:p-6 space-y-6">
         <!-- Header & Action -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -82,7 +82,7 @@
             </div>
             
             <!-- Legend Status Box -->
-            <div class="flex items-center gap-3 bg-gray-50 p-2.5 rounded-lg border border-gray-200 text-xs text-gray-600 self-start sm:self-auto shrink-0">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-gray-50 p-2.5 rounded-lg border border-gray-200 text-xs text-gray-600 self-start sm:self-auto shrink-0">
                 <span class="font-semibold text-gray-700">Status Pesan:</span>
                 <span class="inline-flex items-center gap-1 font-medium">
                     <span class="w-3 h-3 rounded bg-gray-200 border border-gray-300"></span> Belum
@@ -115,15 +115,15 @@
             </div>
 
             <!-- Search Form -->
-            <form action="{{ route('pengurus.reminders.index') }}" method="GET" class="flex items-center gap-2">
+            <form action="{{ route('pengurus.reminders.index') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
                 <input type="hidden" name="reminder_status" value="{{ $filterStatus }}">
-                <div class="relative">
+                <div class="relative flex-1 sm:flex-initial">
                     <input type="text" 
                            name="search" 
                            value="{{ $search }}" 
                            placeholder="Cari penghuni, kamar, HP..." 
-                           class="w-64 pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                    <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="w-full sm:w-64 pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>

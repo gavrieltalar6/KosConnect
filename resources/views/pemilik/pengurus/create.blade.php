@@ -3,7 +3,7 @@
 @section('header', 'Tambah Pengurus Baru')
 
 @section('content')
-<div class="bg-white p-6 rounded shadow max-w-2xl mx-auto">
+<div class="bg-white p-4 sm:p-6 rounded shadow max-w-2xl mx-auto">
     @if ($errors->any())
         <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
             <ul class="list-disc list-inside text-sm">

@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
     <!-- Kartu Ringkasan Akun -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-6 flex items-center justify-between gap-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-4 min-w-0">
             <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl font-bold shrink-0">
                 {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -24,7 +24,7 @@
 
     <!-- Form Pengaturan Profil -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden">
-        <div class="bg-indigo-700 px-6 py-4 flex items-center gap-2.5 text-white">
+        <div class="bg-indigo-700 px-4 sm:px-6 py-4 flex items-center gap-2.5 text-white">
             <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -38,7 +38,7 @@
             @csrf
             @method('PUT')
 
-            <div class="p-6 space-y-6">
+            <div class="p-4 sm:p-6 space-y-6">
                 @if ($errors->any())
                     <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
                         <ul class="list-disc list-inside space-y-1">
@@ -144,11 +144,11 @@
             </div>
 
             <!-- Footer -->
-            <div class="bg-gray-50 px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100">
-                <a href="{{ route('pengurus.dashboard') }}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-lg transform transition-all duration-150 hover:scale-105 active:scale-95">
+            <div class="bg-gray-50 px-4 sm:px-6 py-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 border-t border-gray-100">
+                <a href="{{ route('pengurus.dashboard') }}" class="w-full sm:w-auto text-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-lg transform transition-all duration-150 hover:scale-105 active:scale-95">
                     Kembali
                 </a>
-                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transform transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer">
+                <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transform transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>

@@ -3,8 +3,8 @@
 @section('header', 'Edit Pengurus')
 
 @section('content')
-<div class="bg-white p-6 rounded shadow">
-    <div class="flex justify-between items-center mb-6">
+<div class="bg-white p-4 sm:p-6 rounded shadow max-w-2xl mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
         <h3 class="text-lg font-semibold">Edit Pengurus</h3>
         <a href="{{ route('pemilik.pengurus.index') }}" class="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-600">Kembali</a>
     </div>

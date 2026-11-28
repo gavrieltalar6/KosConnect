@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
     <!-- Card Utama: Pengaturan & Status Terdekat -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-6 space-y-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4 sm:p-6 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-gray-100">
             <div>
                 <h3 class="text-lg font-bold text-gray-900">Pengingat Pembayaran Iuran Otomatis</h3>
@@ -15,10 +15,10 @@
             </div>
 
             <!-- Saklar On-Off Penghuni -->
-            <form action="{{ route('penghuni.reminders.toggle') }}" method="POST" class="flex items-center gap-3 bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-200 shrink-0">
+            <form action="{{ route('penghuni.reminders.toggle') }}" method="POST" class="flex items-center justify-between sm:justify-start gap-3 bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-200 w-full sm:w-auto shrink-0">
                 @csrf
                 @method('PATCH')
-                <div class="text-right">
+                <div class="text-left sm:text-right">
                     <div class="text-xs font-bold {{ $tenant->is_reminder_active ? 'text-emerald-700' : 'text-gray-500' }}">
                         {{ $tenant->is_reminder_active ? 'Pengingat Aktif' : 'Pengingat Nonaktif' }}
                     </div>
@@ -183,12 +183,12 @@
 
     <!-- Tabel Daftar Tagihan & Status Pengingat -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 overflow-hidden">
-        <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+        <div class="p-4 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h3 class="text-base font-bold text-gray-900">Riwayat Tagihan & Status Pesan Pengingat</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Daftar riwayat jadwal dan status pengiriman pengingat iuran Anda.</p>
             </div>
-            <a href="{{ route('penghuni.invoices.index') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <a href="{{ route('penghuni.invoices.index') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 shrink-0">
                 Lihat Tagihan Saya &rarr;
             </a>
         </div>

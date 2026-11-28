@@ -3,15 +3,15 @@
 @section('header', 'Laporan Kebersihan Kamar')
 
 @section('content')
-<div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
-    <div class="flex justify-between items-center mb-6">
+<div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200/80">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
         <div>
             <h3 class="text-lg font-semibold text-gray-800">Riwayat Laporan Kebersihan</h3>
             <p class="text-xs text-gray-500 mt-0.5">Daftar pengajuan pembersihan kamar yang telah selesai atau ditolak.</p>
         </div>
 
         <a href="{{ route('penghuni.cleaning.index') }}"
-           class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+           class="text-sm text-indigo-600 hover:text-indigo-800 font-medium shrink-0">
             Lihat Jadwal Kebersihan &rarr;
         </a>
     </div>
