@@ -221,13 +221,11 @@
 
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
                         @if($user->telegram_chat_id)
-                            <form action="{{ route('pemilik.profile.telegram.unlink') }}" method="POST" onsubmit="return confirm('Putuskan tautan akun Telegram dari profil pemilik?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white border border-red-200 text-xs font-bold rounded-lg transition cursor-pointer">
-                                    Putuskan Tautan
-                                </button>
-                            </form>
+                            <button type="button"
+                                    onclick="openDisconnectOwnerTelegramModal()"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white border border-red-200 text-xs font-bold rounded-lg transition cursor-pointer">
+                                Putuskan Koneksi
+                            </button>
                         @elseif($telegramLink)
                             <a href="{{ $telegramLink }}" target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition hover:scale-105 active:scale-95">

@@ -77,7 +77,7 @@ class ProfileController extends Controller
         $oldChatId = (int) $user->telegram_chat_id;
 
         $user->telegram_chat_id = null;
-        $user->telegram_link_token = 'pemilik_' . Str::random(24);
+        $user->telegram_link_token = 'usr_' . Str::random(24);
         $user->save();
 
         $bot->notifyOwnerUnlinkedFromWeb($oldChatId);

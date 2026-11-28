@@ -56,7 +56,7 @@ class PemilikTelegramPasswordResetTest extends TestCase
         $this->assertNull($fresh->telegram_link_token);
 
         $this->actingAs($fresh)
-            ->delete(route('pemilik.profile.telegram.unlink'))
+            ->delete(route('pemilik.profile.telegram.disconnect'))
             ->assertRedirect(route('pemilik.profile.edit'));
 
         $unlinked = $pemilik->fresh();

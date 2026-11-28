@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Menangani pesan masuk ke bot Telegram KosConnect:
  *  1. Menghubungkan akun Telegram penghuni (/start <token> atau bagikan nomor HP).
- *  2. Menghubungkan akun Telegram pemilik (/start usr_<token>).
+ *  2. Menghubungkan akun Telegram pemilik (/start usr_<token> atau pemilik_<token>).
  *  3. Reset password pemilik otomatis via perintah /resetpass (password acak 8 karakter).
  */
 class TelegramBotService
@@ -69,7 +69,7 @@ class TelegramBotService
 
     protected function linkByToken(int $chatId, string $token): void
     {
-        if (str_starts_with($token, 'usr_')) {
+        if (str_starts_with($token, 'usr_') || str_starts_with($token, 'pemilik_')) {
             $user = User::where('telegram_link_token', $token)->first();
 
             if (! $user) {
@@ -126,11 +126,20 @@ class TelegramBotService
     {
         $user = User::where('telegram_chat_id', $chatId)
             ->where('role', Role::PEMILIK->value)
-            ->where('is_active', true)
             ->first();
 
         if (! $user) {
-            $this->reply($chatId, 'Akun Telegram ini belum terhubung ke akun *Pemilik* yang aktif. Silakan hubungkan terlebih dahulu melalui menu *Profil Pemilik* di KosConnect.', true);
+            $this->reply(
+                $chatId,
+                "❌ Akun Telegram ini belum terhubung dengan akun *Pemilik* KosConnect.\n\nSilakan hubungkan terlebih dahulu melalui halaman *Profil Pemilik* di aplikasi KosConnect.",
+                true
+            );
+
+            return;
+        }
+
+        if (! $user->is_active) {
+            $this->reply($chatId, 'Akun pemilik ini sedang berstatus nonaktif dan tidak dapat mereset password.', true);
 
             return;
         }
@@ -138,12 +147,13 @@ class TelegramBotService
         $newPassword = $this->generateRandomPassword(8);
         $user->update(['password' => Hash::make($newPassword)]);
 
-        $this->reply($chatId,
+        $this->reply(
+            $chatId,
             "🔐 *RESET PASSWORD PEMILIK*\n\n"
-            . "Password akun *{$this->escape($user->name)}* ({$this->escape($user->email)}) berhasil direset.\n\n"
+            . "Password akun *{$this->escape($user->name)}* (`{$user->email}`) berhasil direset.\n\n"
             . "Password baru Anda (8 karakter):\n"
             . "`{$newPassword}`\n\n"
-            . "Silakan login ke *KosConnect* menggunakan password tersebut, lalu sesuaikan kembali password Anda melalui menu *Profil Pemilik*.",
+            . 'Silakan login ke *KosConnect* menggunakan password tersebut, lalu sesuaikan kembali password Anda melalui menu *Profil Pemilik*.',
             true
         );
     }
@@ -203,6 +213,10 @@ class TelegramBotService
         $this->reply($chatId,
             "✅ Akun Telegram berhasil terhubung ke akun *{$this->escape($user->name)}*!\n\n"
             . "Jika suatu saat Anda lupa password, kirim perintah /resetpass ke bot ini untuk mengganti password dengan kode acak 8 karakter.",
+            true
+        );
+    }
+
     public function notifyUnlinkedFromWeb(int $chatId): void
     {
         $this->reply(
@@ -217,50 +231,6 @@ class TelegramBotService
         $this->reply(
             $chatId,
             'Koneksi Telegram untuk akun *Pemilik KosConnect* telah diputuskan dari halaman *Profil Pemilik*. Anda dapat menghubungkannya kembali kapan saja melalui aplikasi.',
-            true
-        );
-    }
-
-
-
-    protected function handleOwnerResetPassword(int $chatId): void
-    {
-        $user = User::where('telegram_chat_id', $chatId)
-            ->where('role', Role::PEMILIK)
-            ->first();
-
-        if (! $user) {
-            $this->reply(
-                $chatId,
-                "❌ Akun Telegram ini belum terhubung dengan akun *Pemilik* KosConnect.\n\nSilakan hubungkan terlebih dahulu melalui halaman *Profil Pemilik* di aplikasi KosConnect."
-            );
-
-            return;
-        }
-
-        if (! $user->is_active) {
-            $this->reply($chatId, 'Akun pemilik ini sedang berstatus nonaktif dan tidak dapat mereset password.');
-
-            return;
-        }
-
-        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-        $newPassword = '';
-        $maxIndex = strlen($chars) - 1;
-        for ($i = 0; $i < 8; $i++) {
-            $newPassword .= $chars[random_int(0, $maxIndex)];
-        }
-
-        $user->password = Hash::make($newPassword);
-        $user->save();
-
-        $this->reply(
-            $chatId,
-            "🔐 *RESET PASSWORD PEMILIK BERHASIL*\n\n"
-            . "Akun: *{$this->escape($user->name)}* (`{$user->email}`)\n"
-            . "Password baru Anda:\n\n"
-            . "`{$newPassword}`\n\n"
-            . 'Silakan gunakan kode di atas untuk login ke KosConnect, lalu segera ubah kembali password Anda melalui menu *Profil Pemilik*.',
             true
         );
     }
