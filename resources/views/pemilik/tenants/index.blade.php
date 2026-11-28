@@ -3,80 +3,155 @@
 @section('header', 'Daftar Penghuni')
 
 @section('content')
-<div class="bg-white p-6 rounded shadow">
-    <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-semibold">Semua Penghuni</h3>
-        <a href="{{ route('pemilik.tenants.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Tambah Penghuni</a>
-    </div>
+<div class="space-y-6">
+    <!-- Main Table Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 overflow-hidden">
+        <!-- Card Header -->
+        <div class="px-6 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-gray-900">Semua Penghuni</h3>
+                <p class="text-sm text-gray-500 mt-0.5">Kelola data penghuni kos, kamar yang ditempati, dan status keaktifan akun.</p>
+            </div>
+            <a href="{{ route('pemilik.tenants.create') }}"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors duration-150 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Tambah Penghuni
+            </a>
+        </div>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead>
-                <tr>
-                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
-                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kamar</th>
-                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No HP</th>
-                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-3 bg-gray-50 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @forelse($tenants as $tenant)
-                    <tr>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="font-medium text-gray-900">{{ $tenant->full_name }}</div>
-                            <div class="text-sm text-gray-500">{{ $tenant->user->email }}</div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            {{ $tenant->room ? 'Kamar ' . $tenant->room->room_number : 'Belum ada kamar' }}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">{{ $tenant->phone }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $tenant->status->value === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                {{ $tenant->status->getLabel() }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div class="flex items-center justify-end gap-1.5">
-                                <a href="{{ route('password_resets.edit', $tenant->user_id) }}"
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 rounded text-xs font-medium transition"
-                                   title="Bantu reset password penghuni">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"></path>
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead>
+                    <tr class="bg-gray-50/75">
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Penghuni
+                        </th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Kamar
+                        </th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            No HP
+                        </th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Status
+                        </th>
+                        <th scope="col" class="px-6 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Aksi
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white">
+                    @forelse($tenants as $tenant)
+                        <tr class="hover:bg-gray-50/80 transition-colors duration-150">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
+                                        {{ strtoupper(substr($tenant->full_name, 0, 1)) }}
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-900">{{ $tenant->full_name }}</div>
+                                        <div class="text-xs text-gray-500 mt-0.5">{{ $tenant->user->email ?? '-' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($tenant->room)
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                        Kamar {{ $tenant->room->room_number }}
+                                    </span>
+                                @else
+                                    <span class="text-xs text-gray-400 italic">Belum ada kamar</span>
+                                @endif
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-700 flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                                     </svg>
-                                    Reset Pass
-                                </a>
-                                <a href="{{ route('pemilik.tenants.show', $tenant) }}"
-                                   class="inline-flex items-center px-2.5 py-1 bg-gray-50 text-gray-700 hover:bg-gray-600 hover:text-white border border-gray-200 rounded text-xs font-medium transition">
-                                    Detail
-                                </a>
-                                <button type="button"
-                                        onclick="openEditModal({
-                                            name: @js($tenant->full_name),
-                                            email: @js($tenant->user->email ?? '-'),
-                                            isActive: {{ $tenant->status->value === 'active' ? 'true' : 'false' }},
-                                            editUrl: @js(route('pemilik.tenants.edit', $tenant)),
-                                            deactivateUrl: @js(route('pemilik.tenants.deactivate', $tenant)),
-                                            activateUrl: @js(route('pemilik.tenants.activate', $tenant)),
-                                            destroyUrl: @js(route('pemilik.tenants.destroy', $tenant))
-                                        })"
-                                        class="inline-flex items-center px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white border border-blue-200 rounded text-xs font-medium transition cursor-pointer">
-                                    Edit
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">Belum ada data penghuni.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                                    {{ $tenant->phone }}
+                                </div>
+                            </td>
 
-    <div class="mt-4">
-        {{ $tenants->links() }}
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @php
+                                    $isActiveTenant = $tenant->status->value === 'active';
+                                @endphp
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border {{ $isActiveTenant ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $isActiveTenant ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
+                                    {{ $tenant->status->getLabel() }}
+                                </span>
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('password_resets.edit', $tenant->user_id) }}"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 rounded text-xs font-medium transition"
+                                       title="Bantu reset password penghuni">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"></path>
+                                        </svg>
+                                        Reset Pass
+                                    </a>
+
+                                    <a href="{{ route('pemilik.tenants.show', $tenant) }}"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200 rounded text-xs font-medium transition">
+                                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        Detail
+                                    </a>
+
+                                    <button type="button"
+                                            onclick="openEditModal({
+                                                name: @js($tenant->full_name),
+                                                email: @js($tenant->user->email ?? '-'),
+                                                isActive: {{ $isActiveTenant ? 'true' : 'false' }},
+                                                editUrl: @js(route('pemilik.tenants.edit', $tenant)),
+                                                deactivateUrl: @js(route('pemilik.tenants.deactivate', $tenant)),
+                                                activateUrl: @js(route('pemilik.tenants.activate', $tenant)),
+                                                destroyUrl: @js(route('pemilik.tenants.destroy', $tenant))
+                                            })"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white border border-blue-200 rounded text-xs font-medium transition cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                        </svg>
+                                        Edit
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 mb-3">
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 017.75-1.35M16 3.13a4 4 0 010 7.75M12 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                    </div>
+                                    <h4 class="text-base font-semibold text-gray-800">Belum ada data penghuni</h4>
+                                    <p class="text-sm text-gray-500 mt-1 max-w-sm">
+                                        Tambahkan penghuni baru untuk mulai mengelola hunian kamar dan tagihan bulanan.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($tenants->hasPages())
+            <div class="p-4 border-t border-gray-100 bg-gray-50/50">
+                {{ $tenants->links() }}
+            </div>
+        @endif
     </div>
 </div>
 
@@ -189,7 +264,7 @@
 
         if (data.isActive) {
             editModalStatusBadge.textContent = 'Aktif';
-            editModalStatusBadge.className = 'shrink-0 px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800';
+            editModalStatusBadge.className = 'shrink-0 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
 
             toggleStatusForm.action = data.deactivateUrl;
             toggleStatusBtn.innerHTML = `
@@ -201,7 +276,7 @@
             toggleStatusBtn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-amber-50 text-amber-700 hover:bg-amber-500 hover:text-white border border-amber-200 shadow-2xs transform transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] cursor-pointer';
         } else {
             editModalStatusBadge.textContent = 'Nonaktif';
-            editModalStatusBadge.className = 'shrink-0 px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800';
+            editModalStatusBadge.className = 'shrink-0 px-2.5 py-1 text-xs font-semibold rounded-full bg-red-50 text-red-700 border border-red-200';
 
             toggleStatusForm.action = data.activateUrl;
             toggleStatusBtn.innerHTML = `

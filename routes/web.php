@@ -11,10 +11,6 @@ use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\Penghuni\InvoiceController as PenghuniInvoiceController;
 
 // Redirect halaman utama (/) ke halaman login
-Route::get('/', function () {
-    return redirect()->route('login');
-});
-
 Route::redirect('/', '/login');
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -57,9 +53,8 @@ Route::middleware(['role:pemilik'])->prefix('pemilik')->name('pemilik.')->group(
         ->except(['show']);
     Route::put('pengurus/{user}/deactivate', [\App\Http\Controllers\Pemilik\PengurusController::class, 'deactivate'])->name('pengurus.deactivate');
     Route::put('pengurus/{user}/activate', [\App\Http\Controllers\Pemilik\PengurusController::class, 'activate'])->name('pengurus.activate');
-    Route::resource('invoices', \App\Http\Controllers\Pemilik\InvoiceController::class)->except(['index', 'create', 'store']);
 
-    // Profil Pemilik
+    // Profil Pemilik & Tautan Telegram
     Route::get('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/telegram/disconnect', [\App\Http\Controllers\Pemilik\ProfileController::class, 'disconnectTelegram'])->name('profile.telegram.disconnect');

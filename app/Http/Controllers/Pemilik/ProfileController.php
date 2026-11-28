@@ -18,13 +18,12 @@ class ProfileController extends Controller
         $user = Auth::user();
         abort_if($user->role !== Role::PEMILIK, 403);
 
-        if (!$user->telegram_link_token || !str_starts_with($user->telegram_link_token, 'pemilik_')) {
-            $user->telegram_link_token = 'pemilik_' . Str::random(24);
-            $user->save();
+        if (! $user->telegram_chat_id && ! $user->telegram_link_token) {
+            $user->update(['telegram_link_token' => 'usr_' . Str::random(24)]);
         }
 
         $botUsername = config('services.telegram.bot_username');
-        $telegramLink = $botUsername
+        $telegramLink = ($botUsername && $user->telegram_link_token)
             ? "https://t.me/{$botUsername}?start={$user->telegram_link_token}"
             : null;
 
@@ -55,7 +54,7 @@ class ProfileController extends Controller
             'email' => $validated['email'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
@@ -78,7 +77,7 @@ class ProfileController extends Controller
         $oldChatId = (int) $user->telegram_chat_id;
 
         $user->telegram_chat_id = null;
-        $user->telegram_link_token = 'pemilik_' . Str::random(24);
+        $user->telegram_link_token = 'usr_' . Str::random(24);
         $user->save();
 
         $bot->notifyOwnerUnlinkedFromWeb($oldChatId);

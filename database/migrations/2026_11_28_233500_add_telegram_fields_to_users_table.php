@@ -9,16 +9,28 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->bigInteger('telegram_chat_id')->nullable()->after('is_active');
-            $table->string('telegram_link_token', 64)->nullable()->unique()->after('telegram_chat_id');
+            if (! Schema::hasColumn('users', 'telegram_chat_id')) {
+                $table->bigInteger('telegram_chat_id')->nullable()->after('is_active');
+            }
+            if (! Schema::hasColumn('users', 'telegram_link_token')) {
+                $table->string('telegram_link_token', 64)->nullable()->unique()->after('telegram_chat_id');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropUnique(['telegram_link_token']);
-            $table->dropColumn(['telegram_chat_id', 'telegram_link_token']);
+            $columns = [];
+            if (Schema::hasColumn('users', 'telegram_link_token')) {
+                $columns[] = 'telegram_link_token';
+            }
+            if (Schema::hasColumn('users', 'telegram_chat_id')) {
+                $columns[] = 'telegram_chat_id';
+            }
+            if ($columns !== []) {
+                $table->dropColumn($columns);
+            }
         });
     }
 };

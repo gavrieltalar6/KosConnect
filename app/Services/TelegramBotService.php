@@ -10,18 +10,15 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Menangani pesan masuk ke bot Telegram KosConnect untuk menghubungkan
- * akun Telegram penghuni (menyimpan telegram_chat_id).
- *
- * Catatan: Telegram TIDAK bisa mengirim pesan hanya dari nomor HP. Bot baru boleh
- * mengirim pesan ke user yang sudah menekan Start / membuka chat dengan bot.
- * Dua cara menghubungkan yang didukung:
- *  1. Deep link  : https://t.me/<bot>?start=<telegram_link_token>  (satu klik)
- *  2. Nomor HP   : penghuni menekan tombol "Bagikan Nomor HP", lalu nomor dicocokkan
- *                  dengan kolom tenants.phone.
+ * Menangani pesan masuk ke bot Telegram KosConnect:
+ *  1. Menghubungkan akun Telegram penghuni (/start <token> atau bagikan nomor HP).
+ *  2. Menghubungkan akun Telegram pemilik (/start usr_<token> atau pemilik_<token>).
+ *  3. Reset password pemilik otomatis via perintah /resetpass (password acak 8 karakter).
  */
 class TelegramBotService
 {
+    private const RESET_PASSWORD_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
     public function handleUpdate(array $update): void
     {
         $message = $update['message'] ?? null;
@@ -55,35 +52,33 @@ class TelegramBotService
             return;
         }
 
+        if (preg_match('/^\/resetpass(?:@\w+)?(?:\s|$)/i', $text)) {
+            $this->handleResetPassword($chatId);
+
+            return;
+        }
+
         if (str_starts_with($text, '/stop')) {
             $this->unlink($chatId);
 
             return;
         }
 
-        if (str_starts_with($text, '/resetpass')) {
-            $this->handleOwnerResetPassword($chatId);
-
-            return;
-        }
-
-        $this->reply($chatId, "Halo! Saya bot *KosConnect*.\n\n• Penghuni: ketik /start untuk menghubungkan akun pengingat iuran, atau /stop untuk berhenti.\n• Pemilik: hubungkan akun lewat halaman *Profil Pemilik*, lalu ketik /resetpass jika lupa password.");
+        $this->reply($chatId, "Halo! Saya bot *KosConnect*.\n\n• Ketik /start untuk menghubungkan akun\n• Ketik /resetpass (khusus Pemilik terhubung) untuk mereset password\n• Ketik /stop untuk memutus tautan Telegram");
     }
 
     protected function linkByToken(int $chatId, string $token): void
     {
-        if (str_starts_with($token, 'pemilik_')) {
-            $user = User::where('telegram_link_token', $token)
-                ->where('role', Role::PEMILIK)
-                ->first();
+        if (str_starts_with($token, 'usr_') || str_starts_with($token, 'pemilik_')) {
+            $user = User::where('telegram_link_token', $token)->first();
 
             if (! $user) {
-                $this->reply($chatId, 'Tautan tidak valid atau sudah kedaluwarsa. Silakan buka lagi halaman *Profil Pemilik* di aplikasi KosConnect dan tekan tombol hubungkan.');
+                $this->reply($chatId, 'Tautan tidak valid atau sudah kedaluwarsa. Silakan buka halaman *Profil Pemilik* di KosConnect dan klik ulang tombol hubungkan.');
 
                 return;
             }
 
-            $this->completeOwnerLink($user, $chatId);
+            $this->completeUserLink($user, $chatId);
 
             return;
         }
@@ -127,6 +122,54 @@ class TelegramBotService
         $this->completeLink($matches->first(), $chatId);
     }
 
+    protected function handleResetPassword(int $chatId): void
+    {
+        $user = User::where('telegram_chat_id', $chatId)
+            ->where('role', Role::PEMILIK->value)
+            ->first();
+
+        if (! $user) {
+            $this->reply(
+                $chatId,
+                "❌ Akun Telegram ini belum terhubung dengan akun *Pemilik* KosConnect.\n\nSilakan hubungkan terlebih dahulu melalui halaman *Profil Pemilik* di aplikasi KosConnect.",
+                true
+            );
+
+            return;
+        }
+
+        if (! $user->is_active) {
+            $this->reply($chatId, 'Akun pemilik ini sedang berstatus nonaktif dan tidak dapat mereset password.', true);
+
+            return;
+        }
+
+        $newPassword = $this->generateRandomPassword(8);
+        $user->update(['password' => Hash::make($newPassword)]);
+
+        $this->reply(
+            $chatId,
+            "🔐 *RESET PASSWORD PEMILIK*\n\n"
+            . "Password akun *{$this->escape($user->name)}* (`{$user->email}`) berhasil direset.\n\n"
+            . "Password baru Anda (8 karakter):\n"
+            . "`{$newPassword}`\n\n"
+            . 'Silakan login ke *KosConnect* menggunakan password tersebut, lalu sesuaikan kembali password Anda melalui menu *Profil Pemilik*.',
+            true
+        );
+    }
+
+    protected function generateRandomPassword(int $length = 8): string
+    {
+        $maxIndex = strlen(self::RESET_PASSWORD_CHARSET) - 1;
+        $password = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $password .= self::RESET_PASSWORD_CHARSET[random_int(0, $maxIndex)];
+        }
+
+        return $password;
+    }
+
     protected function askForPhone(int $chatId): void
     {
         $this->post('sendMessage', [
@@ -156,6 +199,24 @@ class TelegramBotService
         );
     }
 
+    protected function completeUserLink(User $user, int $chatId): void
+    {
+        // Satu chat Telegram hanya boleh terhubung ke satu akun user
+        User::where('telegram_chat_id', $chatId)->where('id', '!=', $user->id)
+            ->update(['telegram_chat_id' => null]);
+
+        $user->update([
+            'telegram_chat_id' => $chatId,
+            'telegram_link_token' => null,
+        ]);
+
+        $this->reply($chatId,
+            "✅ Akun Telegram berhasil terhubung ke akun *{$this->escape($user->name)}*!\n\n"
+            . "Jika suatu saat Anda lupa password, kirim perintah /resetpass ke bot ini untuk mengganti password dengan kode acak 8 karakter.",
+            true
+        );
+    }
+
     public function notifyUnlinkedFromWeb(int $chatId): void
     {
         $this->reply(
@@ -174,70 +235,14 @@ class TelegramBotService
         );
     }
 
-    protected function completeOwnerLink(User $user, int $chatId): void
-    {
-        User::where('telegram_chat_id', $chatId)->where('id', '!=', $user->id)
-            ->update(['telegram_chat_id' => null]);
-
-        $user->update(['telegram_chat_id' => $chatId]);
-
-        $this->reply(
-            $chatId,
-            "✅ Akun Telegram berhasil terhubung ke akun *Pemilik* (*{$this->escape($user->name)}*)!\n\n"
-            . 'Jika suatu saat Anda lupa password, kirim perintah /resetpass di chat ini untuk mendapatkan password sementara 8 karakter.',
-            true
-        );
-    }
-
-    protected function handleOwnerResetPassword(int $chatId): void
-    {
-        $user = User::where('telegram_chat_id', $chatId)
-            ->where('role', Role::PEMILIK)
-            ->first();
-
-        if (! $user) {
-            $this->reply(
-                $chatId,
-                "❌ Akun Telegram ini belum terhubung dengan akun *Pemilik* KosConnect.\n\nSilakan hubungkan terlebih dahulu melalui halaman *Profil Pemilik* di aplikasi KosConnect."
-            );
-
-            return;
-        }
-
-        if (! $user->is_active) {
-            $this->reply($chatId, 'Akun pemilik ini sedang berstatus nonaktif dan tidak dapat mereset password.');
-
-            return;
-        }
-
-        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-        $newPassword = '';
-        $maxIndex = strlen($chars) - 1;
-        for ($i = 0; $i < 8; $i++) {
-            $newPassword .= $chars[random_int(0, $maxIndex)];
-        }
-
-        $user->password = Hash::make($newPassword);
-        $user->save();
-
-        $this->reply(
-            $chatId,
-            "🔐 *RESET PASSWORD PEMILIK BERHASIL*\n\n"
-            . "Akun: *{$this->escape($user->name)}* (`{$user->email}`)\n"
-            . "Password baru Anda:\n\n"
-            . "`{$newPassword}`\n\n"
-            . 'Silakan gunakan kode di atas untuk login ke KosConnect, lalu segera ubah kembali password Anda melalui menu *Profil Pemilik*.',
-            true
-        );
-    }
-
     protected function unlink(int $chatId): void
     {
-        $count = Tenant::where('telegram_chat_id', $chatId)->update(['telegram_chat_id' => null]);
+        $tenantCount = Tenant::where('telegram_chat_id', $chatId)->update(['telegram_chat_id' => null]);
+        $userCount = User::where('telegram_chat_id', $chatId)->update(['telegram_chat_id' => null]);
 
-        $this->reply($chatId, $count
-            ? 'Akun Telegram diputuskan. Anda tidak akan menerima pengingat lagi. Ketik /start untuk menghubungkan kembali.'
-            : 'Akun Telegram ini belum terhubung ke penghuni mana pun.',
+        $this->reply($chatId, ($tenantCount + $userCount) > 0
+            ? 'Akun Telegram diputuskan. Anda tidak akan menerima notifikasi lagi. Ketik /start atau hubungkan ulang lewat aplikasi KosConnect.'
+            : 'Akun Telegram ini belum terhubung ke akun mana pun.',
             true
         );
     }
@@ -254,6 +259,18 @@ class TelegramBotService
         return $digits;
     }
 
+    /**
+     * Kirim pesan teks (Markdown) ke chat Telegram tertentu.
+     */
+    public function sendMessage(int $chatId, string $text): bool
+    {
+        return $this->post('sendMessage', [
+            'chat_id' => $chatId,
+            'text' => $text,
+            'parse_mode' => 'Markdown',
+        ]);
+    }
+
     protected function reply(int $chatId, string $text, bool $removeKeyboard = false): void
     {
         $payload = ['chat_id' => $chatId, 'text' => $text, 'parse_mode' => 'Markdown'];
@@ -265,14 +282,14 @@ class TelegramBotService
         $this->post('sendMessage', $payload);
     }
 
-    protected function post(string $method, array $payload): void
+    protected function post(string $method, array $payload): bool
     {
         $token = config('services.telegram.bot_token');
 
         if (! $token) {
             Log::warning('TelegramBotService: TELEGRAM_BOT_TOKEN belum diset.');
 
-            return;
+            return false;
         }
 
         try {
@@ -280,14 +297,20 @@ class TelegramBotService
 
             if (! $response->successful()) {
                 Log::warning("TelegramBotService {$method} gagal", ['body' => $response->body()]);
+
+                return false;
             }
+
+            return true;
         } catch (\Throwable $e) {
             Log::error("TelegramBotService {$method} exception: " . $e->getMessage());
+
+            return false;
         }
     }
 
     /** Escape karakter khusus Markdown (legacy) Telegram. */
-    protected function escape(string $text): string
+    public function escape(string $text): string
     {
         return preg_replace('/([_*`\[])/', '\\\\$1', $text) ?? $text;
     }
