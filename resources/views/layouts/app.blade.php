@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'KosConnect') }} - @yield('title')</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-100 font-sans">
-    <div class="flex min-h-screen overflow-x-hidden">
+    <div class="flex min-h-screen overflow-x-clip">
 
         <!-- Mobile Sidebar Backdrop -->
         <div id="sidebar-backdrop"
@@ -17,21 +18,24 @@
 
         <!-- Sidebar -->
         <aside id="app-sidebar"
-               class="fixed inset-y-0 left-0 z-40 w-64 bg-indigo-700 text-white flex flex-col shrink-0 transform -translate-x-full transition-transform duration-200 ease-in-out md:static md:translate-x-0">
+               class="fixed inset-y-0 left-0 z-40 w-64 bg-indigo-700 text-white flex flex-col shrink-0 transform -translate-x-full transition-transform duration-200 ease-in-out md:sticky md:top-0 md:translate-x-0 md:h-screen overflow-hidden">
 
-            <div class="p-5 sm:p-6 text-2xl font-bold border-b border-indigo-600 flex items-center justify-between">
-                <span>{{ config('app.name') }}</span>
+            <div class="p-5 sm:p-6 border-b border-indigo-600 relative flex flex-col items-center shrink-0">
                 <button type="button"
                         onclick="toggleSidebar()"
                         aria-label="Tutup menu"
-                        class="md:hidden p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-600">
+                        class="md:hidden absolute top-3 right-3 p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
+                <img src="{{ asset('images/logo.png') }}"
+                     alt="KosConnect Logo"
+                     class="w-32 sm:w-4/5 object-contain mb-2 sm:mb-3 rounded-lg">
+                <span class="text-xl sm:text-2xl font-bold tracking-wide">{{ config('app.name') }}</span>
             </div>
 
-            <nav class="flex-grow p-4 space-y-2 overflow-y-auto">
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
 
                 @php
                     $role = auth()->user()->role?->value;
@@ -60,6 +64,15 @@
                         <span>Manajemen Penghuni</span>
                     </a>
 
+                    <a href="{{ route('pemilik.pengurus.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pemilik.pengurus.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <span>Manajemen Pengurus</span>
+                    </a>
+
                     <a href="{{ route('pemilik.rooms.index') }}"
                        class="{{ $linkClass }} {{ request()->routeIs('pemilik.rooms.*') ? $activeClass : '' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -78,6 +91,15 @@
                         <span>Manajemen Tagihan</span>
                     </a>
 
+                    <a href="{{ route('pengurus.reminders.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pengurus.reminders.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span>Pengingat Iuran</span>
+                    </a>
+
                     <a href="{{ route('pemilik.damage_reports.index') }}"
                        class="{{ $linkClass }} {{ request()->routeIs('pemilik.damage_reports.*') ? $activeClass : '' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,6 +109,15 @@
                         <span>Riwayat Kerusakan</span>
                     </a>
 
+                    <a href="{{ route('pemilik.cleaning_reports.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pemilik.cleaning_reports.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12l2 2 4-4m5-6v16H4V4h16z"/>
+                        </svg>
+                        <span>Laporan Kebersihan</span>
+                    </a>
+
                     <a href="{{ route('password_resets.index') }}"
                        class="{{ $linkClass }} {{ request()->routeIs('password_resets.*') ? $activeClass : '' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,6 +125,15 @@
                                   d="M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm2-11V7a4 4 0 118 0v2"/>
                         </svg>
                         <span>Bantuan Reset Password</span>
+                    </a>
+
+                    <a href="{{ route('pemilik.profile.edit') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pemilik.profile.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Profil Pemilik</span>
                     </a>
 
                 @endif
@@ -116,6 +156,15 @@
                                   d="M9 5h6m-6 4h6m-6 4h6m-9 7V4a1 1 0 011-1h12a1 1 0 011 1v16l-3-2-3 2-3-2-3 2-3-2z"/>
                         </svg>
                         <span>Manajemen Tagihan</span>
+                    </a>
+
+                    <a href="{{ route('pengurus.reminders.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pengurus.reminders.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span>Pengingat Iuran</span>
                     </a>
 
                     <a href="{{ route('pengurus.cleaning.index') }}"
@@ -163,6 +212,15 @@
                         <span>Bantuan Reset Password</span>
                     </a>
 
+                    <a href="{{ route('pengurus.profile.edit') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pengurus.profile.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Profil Pengurus</span>
+                    </a>
+
                 @endif
 
                 @if($role === 'penghuni')
@@ -174,6 +232,15 @@
                                   d="M9 5h6m-6 4h6m-6 4h6m-9 7V4a1 1 0 011-1h12a1 1 0 011 1v16l-3-2-3 2-3 2-3-2z"/>
                         </svg>
                         <span>Tagihan Saya</span>
+                    </a>
+
+                    <a href="{{ route('penghuni.reminders.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('penghuni.reminders.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span>Pengingat Iuran</span>
                     </a>
 
                     <a href="{{ route('penghuni.cleaning.index') }}"
@@ -203,12 +270,33 @@
                         <span>Laporan Kerusakan</span>
                     </a>
 
+                    <a href="{{ route('penghuni.profile.edit') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('penghuni.profile.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Profil Penghuni</span>
+                    </a>
+
                 @endif
+
+                            <!-- Logout khusus mobile (di dalam menu drawer) -->
+                <form action="{{ route('logout') }}" method="POST" class="md:hidden">
+                    @csrf
+                    <button type="submit" class="{{ $linkClass }} w-full text-left">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M17 16l4-4m0 0l-4-4m4 4H9m4 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h6a2 2 0 012 2v1"/>
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </form>
 
             </nav>
 
             <!-- Logout -->
-            <div class="p-4 border-t border-indigo-600">
+            <div class="shrink-0 p-4 border-t border-indigo-600 bg-indigo-700">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="{{ $linkClass }} w-full text-left">
@@ -231,11 +319,33 @@
                     <button type="button"
                             onclick="toggleSidebar()"
                             aria-label="Buka menu"
-                            class="md:hidden p-2 -ml-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none">
+                            class="md:hidden p-2 -ml-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
+                    @php
+                        $mobileHeaderIconPath = match (true) {
+                            request()->routeIs('*.dashboard') => 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+                            request()->routeIs('pemilik.tenants.*') => 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 017.75-1.35M16 3.13a4 4 0 010 7.75M12 7a4 4 0 11-8 0 4 4 0 018 0z',
+                            request()->routeIs('pemilik.pengurus.*') => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+                            request()->routeIs('pemilik.rooms.*') => 'M3 21V7l9-4 9 4v14M3 10h18M7 21v-5h10v5',
+                            request()->routeIs('pemilik.invoices.*', 'penghuni.invoices.*') => 'M9 5h6m-6 4h6m-6 4h6m-9 7V4a1 1 0 011-1h12a1 1 0 011 1v16l-3-2-3 2-3-2-3 2-3-2z',
+                            request()->routeIs('pengurus.reminders.*', 'penghuni.reminders.*', 'pemilik.reminders.*') => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9',
+                            request()->routeIs('pengurus.cleaning.report', 'penghuni.cleaning.report', 'pemilik.cleaning_reports.*') => 'M9 12l2 2 4-4m5-6v16H4V4h16z',
+                            request()->routeIs('pengurus.cleaning.*', 'penghuni.cleaning.*') => 'M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2-2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
+                            request()->routeIs('pengurus.damage_reports.history') => 'M3 12a9 9 0 109-9 9.75 9.75 0 00-6.7 2.7L3 8m0-5v5h5m4-1v5l3 2',
+                            request()->routeIs('pemilik.damage_reports.*', 'pengurus.damage_reports.*', 'penghuni.damage_reports.*') => 'M14.7 6.3a5 5 0 00-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 006.4-6.4L14 12l-2-2 2.7-3.7z',
+                            request()->routeIs('password_resets.*') => 'M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm2-11V7a4 4 0 118 0v2',
+                            request()->routeIs('*.profile.*') => 'M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+                            default => 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+                        };
+                    @endphp
+                    <div class="md:hidden h-8 w-8 rounded-lg bg-indigo-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $mobileHeaderIconPath }}"/>
+                        </svg>
+                    </div>
                     <h2 class="text-base sm:text-xl font-semibold text-gray-800 truncate">
                         @yield('header')
                     </h2>
@@ -294,9 +404,18 @@
             const sidebar = document.getElementById('app-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
             if (!sidebar || !backdrop) return;
+            // Set explicit height on open to ensure it fills viewport including dynamic address bar
+            sidebar.style.height = window.innerHeight + 'px';
             sidebar.classList.toggle('-translate-x-full');
             backdrop.classList.toggle('hidden');
         }
+        // Update height on resize (e.g. when address bar appears/disappears)
+        window.addEventListener('resize', function() {
+            const sidebar = document.getElementById('app-sidebar');
+            if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                sidebar.style.height = window.innerHeight + 'px';
+            }
+        });
     </script>
 </body>
 </html>
