@@ -9,3 +9,35 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Custom sleek blue scrollbar tanpa kotak latar untuk sidebar */
+.sidebar-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(165, 180, 252, 0.45);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(199, 210, 254, 0.75);
+}
+
+.sidebar-scroll::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+    width: 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .sidebar-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(165, 180, 252, 0.5) transparent;
+    }
+}

@@ -35,7 +35,7 @@
                 <span class="text-xl sm:text-2xl font-bold tracking-wide">{{ config('app.name') }}</span>
             </div>
 
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
+            <nav class="sidebar-scroll flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
 
                 @php
                     $role = auth()->user()->role?->value;
