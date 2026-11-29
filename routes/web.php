@@ -81,6 +81,11 @@ Route::middleware(['role:pemilik,pengurus'])->prefix('pengurus')->name('pengurus
     Route::get('/reminders', [\App\Http\Controllers\Pengurus\ReminderController::class, 'index'])->name('reminders.index');
     Route::patch('/reminders/{tenant}/toggle', [\App\Http\Controllers\Pengurus\ReminderController::class, 'toggle'])->name('reminders.toggle');
     Route::post('/reminders/{tenant}/send', [\App\Http\Controllers\Pengurus\ReminderController::class, 'sendManual'])->name('reminders.send');
+
+    // Ajuan Pindah Kamar (diakses oleh pemilik dan pengurus)
+    Route::get('/transfers', [\App\Http\Controllers\Pengurus\RoomTransferController::class, 'index'])->name('transfers.index');
+    Route::put('/transfers/{transfer}/approve', [\App\Http\Controllers\Pengurus\RoomTransferController::class, 'approve'])->name('transfers.approve');
+    Route::put('/transfers/{transfer}/reject', [\App\Http\Controllers\Pengurus\RoomTransferController::class, 'reject'])->name('transfers.reject');
 });
 
 // Bantuan Reset Password - diakses oleh pemilik dan pengurus
@@ -111,6 +116,11 @@ Route::middleware(['role:penghuni'])->prefix('penghuni')->name('penghuni.')->gro
     Route::get('/damage-reports/create', [\App\Http\Controllers\Penghuni\DamageReportController::class, 'create'])->name('damage_reports.create');
     Route::post('/damage-reports', [\App\Http\Controllers\Penghuni\DamageReportController::class, 'store'])->name('damage_reports.store');
     Route::patch('/damage-reports/{report}/cancel', [\App\Http\Controllers\Penghuni\DamageReportController::class, 'cancel'])->name('damage_reports.cancel');
+
+    // Ajuan Pindah Kamar
+    Route::get('/transfers', [\App\Http\Controllers\Penghuni\RoomTransferController::class, 'index'])->name('transfers.index');
+    Route::post('/transfers', [\App\Http\Controllers\Penghuni\RoomTransferController::class, 'store'])->name('transfers.store');
+    Route::delete('/transfers/{transfer}', [\App\Http\Controllers\Penghuni\RoomTransferController::class, 'cancel'])->name('transfers.cancel');
 
     // Profil Penghuni
     Route::get('/profile', [\App\Http\Controllers\Penghuni\ProfileController::class, 'edit'])->name('profile.edit');
