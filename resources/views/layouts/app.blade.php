@@ -35,7 +35,7 @@
                 <span class="text-xl sm:text-2xl font-bold tracking-wide">{{ config('app.name') }}</span>
             </div>
 
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
+            <nav class="sidebar-scroll flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
 
                 @php
                     $role = auth()->user()->role?->value;
@@ -118,6 +118,15 @@
                         <span>Laporan Kebersihan</span>
                     </a>
 
+                    <a href="{{ route('pengurus.transfers.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pengurus.transfers.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                        <span>Ajuan Pindah Kamar</span>
+                    </a>
+
                     <a href="{{ route('password_resets.index') }}"
                        class="{{ $linkClass }} {{ request()->routeIs('password_resets.*') ? $activeClass : '' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,6 +134,15 @@
                                   d="M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm2-11V7a4 4 0 118 0v2"/>
                         </svg>
                         <span>Bantuan Reset Password</span>
+                    </a>
+
+                    <a href="{{ route('pemilik.data_management.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pemilik.data_management.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                        </svg>
+                        <span>Kelola Data</span>
                     </a>
 
                     <a href="{{ route('pemilik.profile.edit') }}"
@@ -203,6 +221,15 @@
                         <span>Riwayat Kerusakan</span>
                     </a>
 
+                    <a href="{{ route('pengurus.transfers.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('pengurus.transfers.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                        <span>Ajuan Pindah Kamar</span>
+                    </a>
+
                     <a href="{{ route('password_resets.index') }}"
                        class="{{ $linkClass }} {{ request()->routeIs('password_resets.*') ? $activeClass : '' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -259,6 +286,15 @@
                                   d="M9 12l2 2 4-4m5-6v16H4V4h16z"/>
                         </svg>
                         <span>Laporan Kebersihan</span>
+                    </a>
+
+                    <a href="{{ route('penghuni.transfers.index') }}"
+                       class="{{ $linkClass }} {{ request()->routeIs('penghuni.transfers.*') ? $activeClass : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                        <span>Ajuan Pindah Kamar</span>
                     </a>
 
                     <a href="{{ route('penghuni.damage_reports.index') }}"
@@ -336,6 +372,8 @@
                             request()->routeIs('pengurus.cleaning.*', 'penghuni.cleaning.*') => 'M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2-2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
                             request()->routeIs('pengurus.damage_reports.history') => 'M3 12a9 9 0 109-9 9.75 9.75 0 00-6.7 2.7L3 8m0-5v5h5m4-1v5l3 2',
                             request()->routeIs('pemilik.damage_reports.*', 'pengurus.damage_reports.*', 'penghuni.damage_reports.*') => 'M14.7 6.3a5 5 0 00-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 006.4-6.4L14 12l-2-2 2.7-3.7z',
+                            request()->routeIs('*.transfers.*') => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
+                            request()->routeIs('pemilik.data_management.*') => 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4',
                             request()->routeIs('password_resets.*') => 'M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm2-11V7a4 4 0 118 0v2',
                             request()->routeIs('*.profile.*') => 'M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z',
                             default => 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
@@ -417,5 +455,6 @@
             }
         });
     </script>
+    @stack('scripts')
 </body>
 </html>
