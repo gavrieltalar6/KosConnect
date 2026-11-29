@@ -58,6 +58,10 @@ Route::middleware(['role:pemilik'])->prefix('pemilik')->name('pemilik.')->group(
     Route::get('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [\App\Http\Controllers\Pemilik\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/telegram/disconnect', [\App\Http\Controllers\Pemilik\ProfileController::class, 'disconnectTelegram'])->name('profile.telegram.disconnect');
+
+    // Kelola Data (Pembersihan Log)
+    Route::get('/data-management', [\App\Http\Controllers\Pemilik\DataManagementController::class, 'index'])->name('data_management.index');
+    Route::delete('/data-management/logs', [\App\Http\Controllers\Pemilik\DataManagementController::class, 'destroyLogs'])->name('data_management.destroy_logs');
 });
 
 Route::middleware(['role:pengurus'])->prefix('pengurus')->name('pengurus.')->group(function () {
