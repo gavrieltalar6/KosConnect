@@ -217,11 +217,10 @@
                             </div>
                         </div>
 
-                        <!-- Remember me -->
+   
                         <div class="flex items-center justify-between pt-0.5">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                                <input type="checkbox" name="remember" class="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                                <span class="text-xs font-medium text-gray-600">Ingat saya di perangkat ini</span>
+                                
                             </label>
                         </div>
 
