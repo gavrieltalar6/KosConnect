@@ -98,7 +98,7 @@
                     <div class="mb-4">
                         <h5 class="text-sm font-bold text-gray-800">Ubah Password</h5>
                         <p class="text-xs text-gray-500 mt-0.5">
-                            Kosongkan kedua kolom di bawah jika tidak ingin mengubah password. Jika ingin mengubah, masukkan password baru sebanyak <strong>2 kali</strong> dan pastikan sama.
+                            Kosongkan kedua kolom di bawah jika tidak ingin mengubah password. Jika ingin mengubah, masukkan password baru sebanyak <strong>2 kali</strong> dan pastikan sama. Setelah password diubah, Anda akan otomatis keluar dan diminta login ulang dengan password baru.
                         </p>
                     </div>
 
@@ -257,7 +257,7 @@
                     <li>Pastikan akun Telegram Anda sudah <strong>Terhubung</strong> pada bagian di atas.</li>
                     <li>Buka chat dengan bot Telegram KosConnect{{ $botUsername ? " (@{$botUsername})" : '' }}, lalu kirim perintah <code class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-bold">/resetpass</code>.</li>
                     <li>Sistem akan langsung mengubah password akun pemilik menjadi <strong>kode acak 8 karakter</strong> dan mengirimkannya ke chat Telegram Anda.</li>
-                    <li>Gunakan kode tersebut untuk login ke KosConnect, lalu segera ubah kembali password Anda di halaman ini.</li>
+                    <li>Jika akun pemilik masih dalam kondisi login, sesi aktif akan otomatis dikeluarkan ke halaman login. Gunakan kode tersebut untuk login ulang ke KosConnect, lalu segera ubah kembali password Anda di halaman ini.</li>
                 </ol>
             </div>
         </div>

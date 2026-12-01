@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Menangani pesan masuk ke bot Telegram KosConnect:
@@ -73,6 +74,18 @@ class TelegramBotService
             $user = User::where('telegram_link_token', $token)->first();
 
             if (! $user) {
+                $existingUser = User::where('telegram_chat_id', $chatId)->first();
+
+                if ($existingUser) {
+                    $this->reply(
+                        $chatId,
+                        "ℹ️ Akun Telegram ini sudah terhubung dengan akun *{$this->escape($existingUser->name)}* (`{$existingUser->email}`).\n\nSilakan muat ulang halaman *Profil Pemilik* di KosConnect atau ketik /resetpass jika ingin mereset password.",
+                        true
+                    );
+
+                    return;
+                }
+
                 $this->reply($chatId, 'Tautan tidak valid atau sudah kedaluwarsa. Silakan buka halaman *Profil Pemilik* di KosConnect dan klik ulang tombol hubungkan.');
 
                 return;
@@ -145,7 +158,9 @@ class TelegramBotService
         }
 
         $newPassword = $this->generateRandomPassword(8);
-        $user->update(['password' => Hash::make($newPassword)]);
+        $user->password = Hash::make($newPassword);
+        $user->setRememberToken(Str::random(60));
+        $user->save();
 
         $this->reply(
             $chatId,
@@ -153,7 +168,7 @@ class TelegramBotService
             . "Password akun *{$this->escape($user->name)}* (`{$user->email}`) berhasil direset.\n\n"
             . "Password baru Anda (8 karakter):\n"
             . "`{$newPassword}`\n\n"
-            . 'Silakan login ke *KosConnect* menggunakan password tersebut, lalu sesuaikan kembali password Anda melalui menu *Profil Pemilik*.',
+            . 'Sesi login aktif Anda telah dikeluarkan secara otomatis. Silakan login kembali ke *KosConnect* menggunakan password tersebut, lalu sesuaikan kembali password Anda melalui menu *Profil Pemilik*.',
             true
         );
     }

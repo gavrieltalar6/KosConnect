@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pengurus;
 
 use App\Enums\Role;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,6 +49,10 @@ class ProfileController extends Controller
         }
 
         $user->update($data);
+
+        if (!empty($validated['password'])) {
+            AuthController::syncSessionPasswordHash($request, $user->fresh());
+        }
 
         return redirect()->route('pengurus.profile.edit')
             ->with('success', 'Profil pengurus berhasil diperbarui.');

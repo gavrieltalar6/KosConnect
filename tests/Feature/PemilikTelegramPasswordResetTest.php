@@ -92,7 +92,7 @@ class PemilikTelegramPasswordResetTest extends TestCase
             'password' => $generatedPassword,
         ])->assertRedirect('/pemilik/dashboard');
 
-        // Pemilik menyesuaikan passwordnya lagi di Profil Pemilik
+        // Pemilik menyesuaikan passwordnya lagi di Profil Pemilik -> otomatis logout ke halaman login
         $this->actingAs($pemilik->fresh())
             ->put(route('pemilik.profile.update'), [
                 'name' => 'Pak Pemilik',
@@ -100,9 +100,35 @@ class PemilikTelegramPasswordResetTest extends TestCase
                 'password' => 'passwordbaru123',
                 'password_confirmation' => 'passwordbaru123',
             ])
-            ->assertRedirect(route('pemilik.profile.edit'));
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
 
+        $this->assertGuest();
         $this->assertTrue(Hash::check('passwordbaru123', $pemilik->fresh()->password));
+
+        // Login ulang dengan password baru yang diubah manual berhasil
+        $this->post('/login', [
+            'email' => 'pemilik@example.com',
+            'password' => 'passwordbaru123',
+        ])->assertRedirect('/pemilik/dashboard');
+    }
+
+    public function test_pemilik_profile_update_without_password_keeps_session_logged_in(): void
+    {
+        $pemilik = $this->makePemilik();
+
+        $this->post('/login', [
+            'email' => 'pemilik@example.com',
+            'password' => 'oldpassword',
+        ])->assertRedirect('/pemilik/dashboard');
+
+        $this->put(route('pemilik.profile.update'), [
+            'name' => 'Pak Pemilik Baru',
+            'email' => 'pemilik@example.com',
+        ])->assertRedirect(route('pemilik.profile.edit'));
+
+        $this->assertAuthenticatedAs($pemilik);
+        $this->assertSame('Pak Pemilik Baru', $pemilik->fresh()->name);
     }
 
     public function test_resetpass_from_unlinked_or_inactive_account_is_ignored(): void
@@ -129,5 +155,86 @@ class PemilikTelegramPasswordResetTest extends TestCase
         ], ['X-Telegram-Bot-Api-Secret-Token' => 'rahasia'])->assertOk();
 
         $this->assertTrue(Hash::check('oldpassword', $pemilik->fresh()->password));
+    }
+
+    public function test_resetpass_kicks_active_pemilik_session_back_to_login_and_requires_new_password(): void
+    {
+        $pemilik = $this->makePemilik(['telegram_chat_id' => 123456]);
+        $pemilik->forceFill(['remember_token' => 'old-remember-token'])->save();
+        $generatedPassword = null;
+
+        Http::fake(function ($request) use (&$generatedPassword) {
+            $text = (string) ($request['text'] ?? '');
+            if (preg_match('/`([A-Za-z0-9]{8})`/', $text, $matches)) {
+                $generatedPassword = $matches[1];
+            }
+
+            return Http::response(['ok' => true]);
+        });
+
+        // Pemilik sedang login aktif sebelum reset password
+        $this->post('/login', [
+            'email' => 'pemilik@example.com',
+            'password' => 'oldpassword',
+        ])->assertRedirect('/pemilik/dashboard');
+
+        $this->assertAuthenticatedAs($pemilik);
+        $this->get('/pemilik/dashboard')->assertOk();
+        $this->getJson(route('session.status'))
+            ->assertOk()
+            ->assertJson(['authenticated' => true]);
+
+        // Pemilik melakukan /resetpass lewat Telegram
+        $this->postJson('/telegram/webhook', [
+            'message' => ['chat' => ['id' => 123456, 'type' => 'private'], 'text' => '/resetpass'],
+        ], ['X-Telegram-Bot-Api-Secret-Token' => 'rahasia'])->assertOk();
+
+        $this->assertNotNull($generatedPassword);
+        $this->assertNotSame('old-remember-token', $pemilik->fresh()->remember_token);
+
+        // Sesi login aktif langsung di-kick kembali ke halaman login
+        $this->get('/pemilik/dashboard')
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+        $this->assertGuest();
+
+        // Password lama tidak bisa dipakai login lagi
+        $this->post('/login', [
+            'email' => 'pemilik@example.com',
+            'password' => 'oldpassword',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Login ulang menggunakan password baru berhasil
+        $this->post('/login', [
+            'email' => 'pemilik@example.com',
+            'password' => $generatedPassword,
+        ])->assertRedirect('/pemilik/dashboard');
+        $this->assertAuthenticated();
+    }
+
+    public function test_session_status_endpoint_kicks_idle_pemilik_session_after_resetpass(): void
+    {
+        $pemilik = $this->makePemilik(['telegram_chat_id' => 123456]);
+
+        $this->post('/login', [
+            'email' => 'pemilik@example.com',
+            'password' => 'oldpassword',
+        ])->assertRedirect('/pemilik/dashboard');
+
+        $this->postJson('/telegram/webhook', [
+            'message' => ['chat' => ['id' => 123456, 'type' => 'private'], 'text' => '/resetpass'],
+        ], ['X-Telegram-Bot-Api-Secret-Token' => 'rahasia'])->assertOk();
+
+        $this->getJson(route('session.status'))
+            ->assertStatus(401)
+            ->assertJson([
+                'authenticated' => false,
+                'reason' => 'password_reset',
+                'redirect' => route('login'),
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertGuest();
     }
 }
