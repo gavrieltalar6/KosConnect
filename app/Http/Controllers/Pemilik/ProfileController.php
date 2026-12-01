@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pemilik;
 
 use App\Enums\Role;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Controller;
 use App\Services\TelegramBotService;
 use Illuminate\Http\Request;
@@ -54,11 +55,23 @@ class ProfileController extends Controller
             'email' => $validated['email'],
         ];
 
-        if (! empty($validated['password'])) {
+        $passwordChanged = ! empty($validated['password']);
+
+        if ($passwordChanged) {
             $data['password'] = Hash::make($validated['password']);
         }
 
         $user->update($data);
+
+        if ($passwordChanged) {
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+            AuthController::invalidateSessionWithStatus(
+                $request,
+                'Password akun pemilik berhasil diubah. Silakan login kembali menggunakan password baru Anda.'
+            );
+
+            return redirect()->route('login');
+        }
 
         return redirect()->route('pemilik.profile.edit')
             ->with('success', 'Profil pemilik berhasil diperbarui.');

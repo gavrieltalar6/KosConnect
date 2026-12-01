@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Penghuni;
 
 use App\Enums\Role;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -67,6 +68,10 @@ class ProfileController extends Controller
                 'guardian_phone' => $validated['guardian_phone'],
             ]);
         });
+
+        if (!empty($validated['password'])) {
+            AuthController::syncSessionPasswordHash($request, $user->fresh());
+        }
 
         return redirect()->route('penghuni.profile.edit')
             ->with('success', 'Profil penghuni berhasil diperbarui.');

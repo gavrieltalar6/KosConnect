@@ -459,6 +459,48 @@
             }
         });
     </script>
+    @auth
+    <script>
+        (function () {
+            const sessionCheckUrl = @json(route('session.status'));
+            const loginUrl = @json(route('login'));
+            let isCheckingSession = false;
+
+            async function checkSessionStatus() {
+                if (isCheckingSession || document.hidden) {
+                    return;
+                }
+
+                isCheckingSession = true;
+                try {
+                    const response = await fetch(sessionCheckUrl, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                    });
+
+                    if (response.status === 401) {
+                        const data = await response.json().catch(() => ({}));
+                        window.location.href = data.redirect || loginUrl;
+                    }
+                } catch (_) {
+                    // Abaikan gangguan jaringan sementara
+                } finally {
+                    isCheckingSession = false;
+                }
+            }
+
+            setInterval(checkSessionStatus, 4000);
+            window.addEventListener('focus', checkSessionStatus);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    checkSessionStatus();
+                }
+            });
+        })();
+    </script>
+    @endauth
     @stack('scripts')
 </body>
 </html>
