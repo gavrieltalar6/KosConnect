@@ -1,48 +1,130 @@
 @extends('layouts.app')
 @section('title', 'Tambah Kamar')
 @section('header', 'Tambah Kamar')
+
 @section('content')
-    <div class="bg-white p-6 rounded shadow">
+<div class="max-w-2xl mx-auto space-y-6">
+    <!-- Kartu Informasi Penambahan Kamar -->
+    <div class="bg-white p-4 sm:p-6 rounded shadow border-l-4 border-indigo-500">
+        <h3 class="text-md font-semibold text-gray-800 mb-2 text-center">Informasi Penambahan Kamar</h3>
+        <p class="text-sm text-gray-600 text-center">
+            Pastikan nomor kamar bersifat unik. Tarif bulanan yang dimasukkan akan otomatis menjadi dasar tagihan penghuni kamar tersebut.
+        </p>
+    </div>
+
+    <!-- Form Tambah Kamar -->
+    <div class="bg-white p-4 sm:p-6 rounded shadow">
+        <div class="mb-5 text-center">
+            <h4 class="text-lg font-semibold text-gray-800">Tambah Kamar Baru</h4>
+            <p class="text-sm text-gray-600 mt-1">
+                Lengkapi detail kamar, lantai, harga sewa bulanan, dan status ketersediaannya.
+            </p>
+        </div>
+
         @if ($errors->any())
-            <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                <ul class="list-disc pl-5">
+            <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-sm">
+                <ul class="list-disc list-inside">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
-        <h2 class="text-2xl font-bold mb-6">Tambah Kamar Baru</h2>
+
         <form action="{{ route('pemilik.rooms.store') }}" method="POST">
             @csrf
-            <div class="mb-4">
-                <label for="room_number" class="block text-sm font-medium">Nomor Kamar</label>
-                <input type="text" name="room_number" class="w-full border rounded px-3 py-2" value="{{ old('room_number') }}" required>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label for="room_number" class="block text-sm font-medium text-gray-700">
+                        Nomor Kamar <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="room_number"
+                        name="room_number"
+                        value="{{ old('room_number') }}"
+                        required
+                        placeholder="Contoh: K-01"
+                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                </div>
+
+                <div>
+                    <label for="floor" class="block text-sm font-medium text-gray-700">
+                        Lantai
+                    </label>
+                    <input
+                        type="number"
+                        id="floor"
+                        name="floor"
+                        value="{{ old('floor') }}"
+                        placeholder="Contoh: 1"
+                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                </div>
             </div>
-            <div class="mb-4">
-                <label for="floor" class="block text-sm font-medium">Lantai</label>
-                <input type="number" name="floor" id="floor" class="w-full border rounded px-3 py-2" value="{{ old('floor') }}">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label for="monthly_price" class="block text-sm font-medium text-gray-700">
+                        Harga Bulanan (Rp) <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="number"
+                        id="monthly_price"
+                        name="monthly_price"
+                        value="{{ old('monthly_price') }}"
+                        required
+                        min="0"
+                        placeholder="Contoh: 750000"
+                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                    <span class="text-xs text-gray-500 mt-1 block">Nominal tagihan sewa per bulan.</span>
+                </div>
+
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700">
+                        Status <span class="text-red-500">*</span>
+                    </label>
+                    <select
+                        id="status"
+                        name="status"
+                        required
+                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                        @foreach($statuses as $status)
+                            <option value="{{ $status->value }}" {{ old('status') == $status->value ? 'selected' : '' }}>
+                                {{ $status->getLabel() }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
-            <div class="mb-4">
-                <label for="monthly_price" class="block text-sm font-medium">Harga Bulanan (Rp)</label>
-                <input type="number" name="monthly_price" id="monthly_price" class="w-full border rounded px-3 py-2 mt-1" required>
+
+            <div class="mb-6">
+                <label for="description" class="block text-sm font-medium text-gray-700">
+                    Deskripsi Fasilitas
+                </label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Contoh: AC, kamar mandi dalam, kasur & lemari..."
+                    class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                >{{ old('description') }}</textarea>
+                <span class="text-xs text-gray-500 mt-1 block">Opsional. Keterangan tambahan mengenai fasilitas kamar.</span>
             </div>
-            <div class="mb-4">
-                <label for="status" class="block text-sm font-medium">Status</label>
-                <select name="status" id="status" class="w-full border rounded px-3 py-2 mt-1" required>
-                    @foreach($statuses as $status)
-                        <option value="{{ $status->value }}" {{ old('status') == $status->value ? 'selected' : '' }}>{{ $status->getLabel() }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="mb-4">
-                <label for="description" class="block text-sm font-medium">Deskripsi</label>
-                <textarea name="description" id="description" class="w-full border rounded px-3 py-2 mt-1">{{ old('description') }}</textarea>
-            </div>
-            <div class="flex items-center justify-between mt-4">
-                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-800">Simpan</button>
-                <a href="{{ route('pemilik.rooms.index') }}" class="text-gray-600 hover:underline">Batal</a>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-gray-200">
+                <a href="{{ route('pemilik.rooms.index') }}" class="w-full sm:w-auto text-center px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm font-medium transition">
+                    Batal
+                </a>
+                <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm font-medium shadow-sm transition cursor-pointer">
+                    Simpan Kamar
+                </button>
             </div>
         </form>
     </div>
+</div>
 @endsection
