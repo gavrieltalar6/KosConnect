@@ -69,7 +69,9 @@ class CleaningScheduleController extends Controller
                 ->with('error', 'Anda belum terdaftar pada kamar aktif. Harap hubungi pengurus atau pemilik kos sebelum membuat permintaan pembersihan kamar.');
         }
 
-        return view('penghuni.cleaning.create');
+        $bookedSlotsByDate = $this->getBookedSlotsByDate();
+
+        return view('penghuni.cleaning.create', compact('bookedSlotsByDate'));
     }
 
     public function store(Request $request)
@@ -95,22 +97,29 @@ class CleaningScheduleController extends Controller
             'presence_status.required' => 'Status keberadaan wajib dipilih.',
         ]);
 
-        // Periksa apakah jadwal sudah digunakan penghuni lain
-        $scheduleExists = CleaningSchedule::whereDate(
-            'requested_date',
-            $validated['requested_date']
-        )
-            ->whereTime('requested_time', $validated['requested_time'])
-            ->whereIn('status', [
-                CleaningScheduleStatus::PENDING->value,
-                CleaningScheduleStatus::APPROVED->value,
-                CleaningScheduleStatus::RESCHEDULED->value,
-            ])
-            ->exists();
+        $activeStatuses = [
+            CleaningScheduleStatus::PENDING->value,
+            CleaningScheduleStatus::APPROVED->value,
+            CleaningScheduleStatus::RESCHEDULED->value,
+        ];
 
-        if ($scheduleExists) {
+        // Periksa jeda minimal 20 menit dengan jadwal aktif penghuni lain
+        $conflict = CleaningSchedule::findConflictingSchedule(
+            $validated['requested_date'],
+            $validated['requested_time'],
+            $activeStatuses
+        );
+
+        if ($conflict) {
+            $conflictAt = $conflict->effectiveDateTime();
+            $conflictTime = $conflictAt->format('H:i');
+            $nextAvailable = CleaningSchedule::findNextAvailableTime($conflictAt, $activeStatuses);
+            $nextLabel = $nextAvailable->isSameDay($conflictAt)
+                ? 'mulai pukul ' . $nextAvailable->format('H:i') . ' WIB'
+                : 'pada ' . $nextAvailable->translatedFormat('d M Y') . ' pukul ' . $nextAvailable->format('H:i') . ' WIB';
+
             return back()->withInput()
-                ->with('error', 'Pengajuan gagal! Jadwal pada tanggal dan jam tersebut sudah diambil oleh penghuni lain. Silakan pilih jam yang berbeda.');
+                ->with('error', "Pengajuan gagal! Sudah ada jadwal pada pukul {$conflictTime} WIB. Jadwal terdekat yang masih tersedia adalah {$nextLabel}.");
         }
 
         CleaningSchedule::create([
@@ -147,7 +156,9 @@ class CleaningScheduleController extends Controller
                 ->with('error', 'Jadwal yang sudah diproses tidak dapat diubah.');
         }
 
-        return view('penghuni.cleaning.edit', compact('schedule'));
+        $bookedSlotsByDate = $this->getBookedSlotsByDate($schedule->id);
+
+        return view('penghuni.cleaning.edit', compact('schedule', 'bookedSlotsByDate'));
     }
 
     public function update(Request $request, CleaningSchedule $schedule)
@@ -170,11 +181,41 @@ class CleaningScheduleController extends Controller
         }
 
         $validated = $request->validate([
-            'requested_date' => ['required', 'date', 'after:today'],
+            'requested_date' => ['required', 'date', 'after_or_equal:today'],
             'requested_time' => ['required', 'date_format:H:i'],
             'presence_status' => ['required', 'in:occupied,vacant'],
             'note' => ['nullable', 'string'],
+        ], [
+            'requested_date.after_or_equal' => 'Tanggal pengajuan tidak boleh sebelum hari ini.',
+            'requested_date.required' => 'Tanggal pembersihan wajib diisi.',
+            'requested_time.required' => 'Waktu pembersihan wajib diisi.',
+            'presence_status.required' => 'Status keberadaan wajib dipilih.',
         ]);
+
+        $activeStatuses = [
+            CleaningScheduleStatus::PENDING->value,
+            CleaningScheduleStatus::APPROVED->value,
+            CleaningScheduleStatus::RESCHEDULED->value,
+        ];
+
+        $conflict = CleaningSchedule::findConflictingSchedule(
+            $validated['requested_date'],
+            $validated['requested_time'],
+            $activeStatuses,
+            $schedule->id
+        );
+
+        if ($conflict) {
+            $conflictAt = $conflict->effectiveDateTime();
+            $conflictTime = $conflictAt->format('H:i');
+            $nextAvailable = CleaningSchedule::findNextAvailableTime($conflictAt, $activeStatuses, $schedule->id);
+            $nextLabel = $nextAvailable->isSameDay($conflictAt)
+                ? 'mulai pukul ' . $nextAvailable->format('H:i') . ' WIB'
+                : 'pada ' . $nextAvailable->translatedFormat('d M Y') . ' pukul ' . $nextAvailable->format('H:i') . ' WIB';
+
+            return back()->withInput()
+                ->with('error', "Perubahan jadwal gagal! Sudah ada jadwal pada pukul {$conflictTime} WIB. Jadwal terdekat yang masih tersedia adalah {$nextLabel}.");
+        }
 
         $schedule->update([
             'requested_date' => $validated['requested_date'],
@@ -210,5 +251,39 @@ class CleaningScheduleController extends Controller
 
         return redirect()->route('penghuni.cleaning.index')
             ->with('success', 'Jadwal kebersihan berhasil dibatalkan.');
+    }
+
+    /**
+     * Ambil daftar jam yang sudah terisi per tanggal (tanpa membocorkan identitas penghuni).
+     */
+    private function getBookedSlotsByDate(?int $excludeId = null): array
+    {
+        $schedules = CleaningSchedule::query()
+            ->whereIn('status', [
+                CleaningScheduleStatus::PENDING->value,
+                CleaningScheduleStatus::APPROVED->value,
+                CleaningScheduleStatus::RESCHEDULED->value,
+            ])
+            ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId))
+            ->where(function ($q) {
+                $today = now()->toDateString();
+                $q->whereDate('requested_date', '>=', $today)
+                    ->orWhereDate('rescheduled_date', '>=', $today);
+            })
+            ->get();
+
+        $grouped = [];
+        foreach ($schedules as $item) {
+            $dt = $item->effectiveDateTime();
+            $grouped[$dt->format('Y-m-d')][] = $dt->format('H:i');
+        }
+
+        foreach ($grouped as $date => $times) {
+            $unique = array_values(array_unique($times));
+            sort($unique);
+            $grouped[$date] = $unique;
+        }
+
+        return $grouped;
     }
 }

@@ -33,9 +33,9 @@ class TenantController extends Controller
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'min:6'],
             'full_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'origin_address' => ['required', 'string'],
-            'guardian_phone' => ['required', 'string', 'max:20'],
+            'guardian_phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'room_id' => ['nullable', 'exists:rooms,id'],
             'check_in_date' => ['required', 'date'],
             'due_day' => ['required', 'integer', 'between:1,28'],
@@ -49,6 +49,8 @@ class TenantController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.min' => 'Password minimal 6 karakter.',
             'email.unique' => 'Email ini sudah terdaftar sebagai pengguna.',
+            'phone.regex' => 'Nomor HP hanya boleh berisi angka.',
+            'guardian_phone.regex' => 'No. HP orang tua / wali hanya boleh berisi angka.',
         ]);
 
         if ($this->roomIsTaken($validated['room_id'] ?? null)) {
@@ -98,13 +100,16 @@ class TenantController extends Controller
     {
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'origin_address' => ['required', 'string'],
-            'guardian_phone' => ['required', 'string', 'max:20'],
+            'guardian_phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'room_id' => ['nullable', 'exists:rooms,id'],
             'check_in_date' => ['required', 'date'],
             'due_day' => ['required', 'integer', 'between:1,28'],
             'status' => ['required', Rule::enum(TenantStatus::class)],
+        ], [
+            'phone.regex' => 'Nomor HP hanya boleh berisi angka.',
+            'guardian_phone.regex' => 'No. HP orang tua / wali hanya boleh berisi angka.',
         ]);
 
         if ($this->roomIsTaken($validated['room_id'] ?? null, $tenant->id)) {

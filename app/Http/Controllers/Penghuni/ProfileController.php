@@ -33,7 +33,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'origin_address' => ['required', 'string'],
-            'guardian_phone' => ['required', 'string', 'max:20'],
+            'guardian_phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'password' => ['nullable', 'required_with:password_confirmation', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'Nama penghuni wajib diisi.',
@@ -42,6 +42,7 @@ class ProfileController extends Controller
             'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
             'origin_address.required' => 'Alamat asal wajib diisi.',
             'guardian_phone.required' => 'No. HP orang tua / wali wajib diisi.',
+            'guardian_phone.regex' => 'No. HP orang tua / wali hanya boleh berisi angka.',
             'guardian_phone.max' => 'No. HP orang tua / wali maksimal 20 karakter.',
             'password.required_with' => 'Password baru wajib diisi jika konfirmasi password diisi.',
             'password.min' => 'Password baru minimal terdiri dari 6 karakter.',

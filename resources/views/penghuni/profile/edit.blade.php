@@ -105,7 +105,10 @@
                             No. HP Orang Tua / Wali <span class="text-red-500">*</span>
                         </label>
                         <input
-                            type="text"
+                            type="tel"
+                            inputmode="numeric"
+                            pattern="[0-9]+"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                             id="guardian_phone"
                             name="guardian_phone"
                             value="{{ old('guardian_phone', $tenant->guardian_phone) }}"

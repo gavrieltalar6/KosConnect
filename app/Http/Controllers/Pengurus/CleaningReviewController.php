@@ -14,86 +14,115 @@ class CleaningReviewController extends Controller
     
 
 
-public function index()
-{
-    $schedules = CleaningSchedule::with(['tenant.room', 'room'])
-        ->whereIn('status', [
+    public function index(Request $request)
+    {
+        $statusFilter = $request->query('status', 'all');
+        $search = trim((string) $request->query('search', ''));
+
+        $activeStatuses = [
             CleaningScheduleStatus::PENDING->value,
             CleaningScheduleStatus::APPROVED->value,
             CleaningScheduleStatus::RESCHEDULED->value,
-        ])
-        ->orderByDesc('created_at')
-        ->paginate(10);
+        ];
 
-    $totalPending = CleaningSchedule::where(
-        'status',
-        CleaningScheduleStatus::PENDING->value
-    )->count();
+        $query = CleaningSchedule::with(['tenant.room', 'room'])
+            ->whereIn('status', $activeStatuses);
 
-    $totalApproved = CleaningSchedule::where(
-        'status',
-        CleaningScheduleStatus::APPROVED->value
-    )->count();
+        if (in_array($statusFilter, $activeStatuses, true)) {
+            $query->where('status', $statusFilter);
+        } else {
+            $statusFilter = 'all';
+        }
 
-    $totalRescheduled = CleaningSchedule::where(
-        'status',
-        CleaningScheduleStatus::RESCHEDULED->value
-    )->count();
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('note', 'like', "%{$search}%")
+                    ->orWhereHas('tenant', function ($tq) use ($search) {
+                        $tq->where('full_name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('room', fn ($rq) => $rq->where('room_number', 'like', "%{$search}%"))
+                    ->orWhereHas('tenant.room', fn ($trq) => $trq->where('room_number', 'like', "%{$search}%"));
+            });
+        }
 
-    $stats = [
-        'pending' => $totalPending,
-        'approved' => $totalApproved,
-        'rescheduled' => $totalRescheduled,
-    ];
+        $schedules = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
 
-    return view('pengurus.cleaning.index', compact(
-        'schedules',
-        'totalPending',
-        'totalApproved',
-        'totalRescheduled',
-        'stats'
-    ));
-}
+        $totalPending = CleaningSchedule::where('status', CleaningScheduleStatus::PENDING->value)->count();
+        $totalApproved = CleaningSchedule::where('status', CleaningScheduleStatus::APPROVED->value)->count();
+        $totalRescheduled = CleaningSchedule::where('status', CleaningScheduleStatus::RESCHEDULED->value)->count();
+        $activeTotal = $totalPending + $totalApproved + $totalRescheduled;
 
-public function report()
-{
-    $schedules = CleaningSchedule::with(['tenant.room', 'room'])
-        ->whereIn('status', [
+        $stats = [
+            'all' => $activeTotal,
+            'pending' => $totalPending,
+            'approved' => $totalApproved,
+            'rescheduled' => $totalRescheduled,
+        ];
+
+        return view('pengurus.cleaning.index', compact(
+            'schedules',
+            'statusFilter',
+            'search',
+            'totalPending',
+            'totalApproved',
+            'totalRescheduled',
+            'activeTotal',
+            'stats'
+        ));
+    }
+
+    public function report(Request $request)
+    {
+        $statusFilter = $request->query('status', 'all');
+        $search = trim((string) $request->query('search', ''));
+
+        $historyStatuses = [
             CleaningScheduleStatus::DONE->value,
             CleaningScheduleStatus::REJECTED->value,
-        ])
-        ->latest()
-        ->paginate(10);
+        ];
 
-    $totalReports = CleaningSchedule::count();
+        $query = CleaningSchedule::with(['tenant.room', 'room'])
+            ->whereIn('status', $historyStatuses);
 
-    $totalDone = CleaningSchedule::where(
-        'status',
-        CleaningScheduleStatus::DONE->value
-    )->count();
+        if (in_array($statusFilter, $historyStatuses, true)) {
+            $query->where('status', $statusFilter);
+        } else {
+            $statusFilter = 'all';
+        }
 
-    $totalPending = CleaningSchedule::where(
-        'status',
-        CleaningScheduleStatus::PENDING->value
-    )->count();
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('note', 'like', "%{$search}%")
+                    ->orWhere('rejection_reason', 'like', "%{$search}%")
+                    ->orWhereHas('tenant', function ($tq) use ($search) {
+                        $tq->where('full_name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('room', fn ($rq) => $rq->where('room_number', 'like', "%{$search}%"))
+                    ->orWhereHas('tenant.room', fn ($trq) => $trq->where('room_number', 'like', "%{$search}%"));
+            });
+        }
 
-    $totalRescheduled = CleaningSchedule::where(
-        'status',
-        CleaningScheduleStatus::RESCHEDULED->value
-    )->count();
+        $schedules = $query->latest()->paginate(10)->withQueryString();
 
-    $stats = [
-        'total' => $totalReports,
-        'done' => $totalDone,
-        'pending' => $totalPending,
-        'rescheduled' => $totalRescheduled,
-    ];
+        $totalDone = CleaningSchedule::where('status', CleaningScheduleStatus::DONE->value)->count();
+        $totalRejected = CleaningSchedule::where('status', CleaningScheduleStatus::REJECTED->value)->count();
+        $totalHistory = $totalDone + $totalRejected;
 
-    return view('pengurus.cleaning.report', compact(
-        'schedules',
-        'stats'
-    ));
-}
+        $stats = [
+            'all' => $totalHistory,
+            'done' => $totalDone,
+            'rejected' => $totalRejected,
+        ];
+
+        return view('pengurus.cleaning.report', compact(
+            'schedules',
+            'statusFilter',
+            'search',
+            'stats'
+        ));
+    }
 
 
     
@@ -149,26 +178,25 @@ public function update(Request $request, CleaningSchedule $schedule)
                 : substr($schedule->requested_time, 0, 5);
 
             if (in_array($validated['status'], ['approved', 'rescheduled'])) {
+                $reviewStatuses = [
+                    CleaningScheduleStatus::APPROVED->value,
+                    CleaningScheduleStatus::RESCHEDULED->value,
+                ];
 
-                $conflict = CleaningSchedule::where('id', '!=', $schedule->id)
-                    ->whereIn('status', ['approved', 'rescheduled'])
-                    ->where(function ($query) use ($targetDate, $targetTime) {
-
-                        $query->where(function ($q) use ($targetDate, $targetTime) {
-                            $q->whereDate('requested_date', $targetDate)
-                                ->whereTime('requested_time', $targetTime);
-                        });
-
-                        $query->orWhere(function ($q) use ($targetDate, $targetTime) {
-                            $q->whereDate('rescheduled_date', $targetDate)
-                                ->whereTime('rescheduled_time', $targetTime);
-                        });
-                    })
-                    ->exists();
+                $conflict = CleaningSchedule::findConflictingSchedule(
+                    $targetDate,
+                    $targetTime,
+                    $reviewStatuses,
+                    $schedule->id
+                );
 
                 if ($conflict) {
+                    $conflictAt = $conflict->effectiveDateTime();
+                    $conflictTime = $conflictAt->format('H:i');
+                    $nextAvailable = CleaningSchedule::findNextAvailableTime($conflictAt, $reviewStatuses, $schedule->id)->format('H:i');
+
                     throw new \RuntimeException(
-                        'Jadwal tersebut sudah diterima untuk penghuni lain. Silakan pilih waktu lain.'
+                        "Jadwal tersebut bentrok dengan permintaan lain pada pukul {$conflictTime} WIB. Jadwal terdekat yang tersedia mulai pukul {$nextAvailable} WIB."
                     );
                 }
             }

@@ -16,6 +16,12 @@
              onclick="toggleSidebar()"
              class="fixed inset-0 bg-black/50 z-30 hidden md:hidden transition-opacity"></div>
 
+        @php
+            $role = auth()->user()->role?->value;
+            $linkClass = 'flex items-center gap-3 p-3 rounded-lg text-sm font-medium transition-colors hover:bg-indigo-600';
+            $activeClass = 'bg-indigo-600 shadow-sm';
+        @endphp
+
         <!-- Sidebar -->
         <aside id="app-sidebar"
                class="fixed inset-y-0 left-0 z-40 w-64 bg-indigo-700 text-white flex flex-col shrink-0 transform -translate-x-full transition-transform duration-200 ease-in-out md:sticky md:top-0 md:translate-x-0 md:h-screen overflow-hidden">
@@ -29,19 +35,17 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
-                <img src="{{ asset('images/logo.png') }}"
-                     alt="KosConnect Logo"
-                     class="w-32 sm:w-4/5 object-contain mb-2 sm:mb-3 rounded-lg">
-                <span class="text-xl sm:text-2xl font-bold tracking-wide">{{ config('app.name') }}</span>
+                <a href="{{ route($role . '.dashboard') }}"
+                   aria-label="Kembali ke Dashboard"
+                   class="flex flex-col items-center group focus:outline-none">
+                    <img src="{{ asset('images/logo.png') }}"
+                         alt="KosConnect Logo"
+                         class="w-32 sm:w-4/5 object-contain mb-2 sm:mb-3 rounded-lg transition-transform duration-150 group-hover:scale-105">
+                    <span class="text-xl sm:text-2xl font-bold tracking-wide group-hover:text-indigo-100 transition-colors">{{ config('app.name') }}</span>
+                </a>
             </div>
 
             <nav class="sidebar-scroll flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
-
-                @php
-                    $role = auth()->user()->role?->value;
-                    $linkClass = 'flex items-center gap-3 p-3 rounded-lg text-sm font-medium transition-colors hover:bg-indigo-600';
-                    $activeClass = 'bg-indigo-600 shadow-sm';
-                @endphp
 
                 <!-- Dashboard -->
                 <a href="{{ route($role . '.dashboard') }}"

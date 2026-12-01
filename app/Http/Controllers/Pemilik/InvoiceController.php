@@ -11,10 +11,41 @@ use Illuminate\Validation\Rule;
 
 class InvoiceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $invoices = Invoice::with('tenant', 'room')->latest()->paginate(10);
-        return view('pemilik.invoices.index', compact('invoices'));
+        $statusFilter = $request->input('status', 'all');
+        $search = trim((string) $request->input('search', ''));
+
+        $query = Invoice::with('tenant', 'room')->latest();
+
+        if (in_array($statusFilter, [InvoiceStatus::UNPAID->value, InvoiceStatus::PAID->value], true)) {
+            $query->where('status', $statusFilter);
+        } else {
+            $statusFilter = 'all';
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('period', 'like', "%{$search}%")
+                    ->orWhereHas('tenant', fn ($tq) => $tq->where('full_name', 'like', "%{$search}%"))
+                    ->orWhereHas('room', fn ($rq) => $rq->where('room_number', 'like', "%{$search}%"));
+            });
+        }
+
+        $invoices = $query->paginate(10)->withQueryString();
+
+        $totalCount = Invoice::count();
+        $unpaidCount = Invoice::where('status', InvoiceStatus::UNPAID->value)->count();
+        $paidCount = Invoice::where('status', InvoiceStatus::PAID->value)->count();
+
+        return view('pemilik.invoices.index', compact(
+            'invoices',
+            'statusFilter',
+            'search',
+            'totalCount',
+            'unpaidCount',
+            'paidCount'
+        ));
     }
 
     public function create()

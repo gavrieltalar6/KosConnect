@@ -4,589 +4,267 @@
 @section('header', 'Manajemen Pembersihan Kamar')
 
 @section('content')
-
-<style>
-    .cleaning-page {
-        margin: -6px;
-        padding: 18px;
-        min-height: calc(100vh - 90px);
-        background: #f7f9fc;
-        color: #111827;
-        font-family: Arial, Helvetica, sans-serif;
-    }
-
-    .cleaning-page * {
-        box-sizing: border-box;
-    }
-
-    /* JUDUL */
-    .cleaning-heading {
-        margin: 0 0 18px;
-    }
-
-    .cleaning-heading h1 {
-        margin: 0;
-        font-size: 25px;
-        line-height: 1.25;
-        font-weight: 600;
-        color: #111827;
-    }
-
-    .cleaning-heading p {
-        margin: 16px 0 0;
-        color: #64748b;
-        font-size: 14px;
-        line-height: 1.4;
-    }
-
-    /* STATISTIK */
-    .cleaning-stats {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 15px;
-    }
-
-    .cleaning-stat {
-        min-height: 90px;
-        padding: 12px 11px;
-        border-radius: 16px;
-        background: #fff;
-    }
-
-    .cleaning-stat-label {
-        color: #64748b;
-        font-size: 14px;
-    }
-
-    .cleaning-stat-number {
-        margin-top: 15px;
-        font-size: 29px;
-        line-height: 1;
-        font-weight: 500;
-    }
-
-    .cleaning-room {
-    margin-top: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
-    }
-
-    .stat-pending .cleaning-stat-number {
-        color: #d58a00;
-    }
-
-    .stat-approved .cleaning-stat-number {
-        color: #16a34a;
-    }
-
-    /* SISTEM ANTREAN */
-    .cleaning-info {
-        margin-bottom: 15px;
-        padding: 18px 16px 15px;
-        border-radius: 16px;
-        background: #eef2ff;
-        color: #3730a3;
-    }
-
-    .cleaning-info-title {
-        margin: 0 0 3px;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
-    .cleaning-info p {
-        margin: 0;
-        font-size: 14px;
-        color: #4338ca;
-    }
-
-    /* DAFTAR PERMINTAAN */
-    .cleaning-list {
-        padding: 20px 15px 15px;
-        border-radius: 16px;
-        background: #fff;
-    }
-
-    .cleaning-list h2 {
-        margin: 0;
-        padding-bottom: 24px;
-        border-bottom: 1px solid #dbe3ee;
-        font-size: 19px;
-        line-height: 1.35;
-        font-weight: 600;
-    }
-
-    .cleaning-request {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        padding: 22px 0 0;
-    }
-
-    .cleaning-request-main {
-        min-width: 0;
-    }
-
-    .cleaning-muted {
-        color: #64748b;
-        font-size: 14px;
-    }
-
-    .cleaning-tenant {
-        margin-top: 7px;
-        font-size: 17px;
-        font-weight: 600;
-        color: #111827;
-    }
-
-    .cleaning-time {
-        margin-top: 13px;
-    }
-
-    /* STATUS */
-    .cleaning-badge {
-        flex: 0 0 auto;
-        align-self: center;
-        padding: 4px 11px;
-        border-radius: 999px;
-        font-size: 14px;
-        line-height: 1.2;
-        white-space: nowrap;
-    }
-
-    .badge-pending {
-        color: #9a3412;
-        background: #ffeadf;
-    }
-
-    .badge-approved {
-        color: #166534;
-        background: #dcfce7;
-    }
-
-    .badge-rescheduled {
-        color: #1d4ed8;
-        background: #dbeafe;
-    }
-
-    .badge-rejected {
-        color: #991b1b;
-        background: #fee2e2;
-    }
-
-    /* TOMBOL */
-    .cleaning-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .cleaning-action {
-        display: block;
-        width: 100%;
-        min-height: 40px;
-        border: 0;
-        border-radius: 11px;
-        color: #fff;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .cleaning-action-approve {
-        background: #16a34a;
-    }
-
-    .cleaning-action-reject {
-        background: #e51f26;
-    }
-
-    .cleaning-action-done {
-        background: #2563eb;
-    }
-
-    .cleaning-action:hover {
-        filter: brightness(0.94);
-    }
-
-    .cleaning-empty {
-        padding: 24px 0 8px;
-        color: #64748b;
-        text-align: center;
-        font-size: 14px;
-    }
-
-    .cleaning-pagination {
-        margin-top: 18px;
-    }
-
-    .cleaning-report-link {
-        display: inline-block;
-        margin-top: 14px;
-        color: #4f46e5;
-        font-size: 14px;
-        text-decoration: none;
-    }
-
-    /* POPUP PENOLAKAN */
-    .reject-modal {
-        width: calc(100% - 32px);
-        max-width: 450px;
-        padding: 0;
-        border: none;
-        border-radius: 18px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-    }
-
-    .reject-modal::backdrop {
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(2px);
-    }
-
-    .reject-modal-content {
-        padding: 24px;
-    }
-
-    .reject-modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-    }
-
-    .reject-modal-header h3 {
-        margin: 0;
-        font-size: 19px;
-        font-weight: 700;
-        color: #111827;
-    }
-
-    .reject-modal-close {
-        border: none;
-        background: transparent;
-        color: #94a3b8;
-        font-size: 26px;
-        cursor: pointer;
-    }
-
-    .reject-modal-description {
-        margin: 0 0 18px;
-        color: #64748b;
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .reject-modal label {
-        display: block;
-        margin-bottom: 8px;
-        color: #374151;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .reject-modal textarea {
-        display: block;
-        width: 100%;
-        min-height: 115px;
-        padding: 12px;
-        border: 1px solid #d1d5db;
-        border-radius: 11px;
-        outline: none;
-        resize: vertical;
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: 14px;
-    }
-
-    .reject-modal textarea:focus {
-        border-color: #ef4444;
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
-    }
-
-    .reject-modal-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 20px;
-    }
-
-    .reject-modal-button {
-        min-height: 40px;
-        padding: 0 16px;
-        border: none;
-        border-radius: 9px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .reject-modal-cancel {
-        background: #f1f5f9;
-        color: #475569;
-    }
-
-    .reject-modal-submit {
-        background: #e51f26;
-        color: #fff;
-    }
-
-    .reject-modal-submit:hover {
-        background: #c91c22;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 640px) {
-        .cleaning-page {
-            padding: 14px;
-        }
-
-        .cleaning-heading h1 {
-            font-size: 22px;
-        }
-
-        .cleaning-stats {
-            gap: 8px;
-        }
-
-        .cleaning-stat {
-            min-height: 82px;
-            padding: 10px 9px;
-        }
-
-        .cleaning-stat-label {
-            font-size: 12px;
-        }
-
-        .cleaning-stat-number {
-            font-size: 25px;
-        }
-
-        .cleaning-list {
-            padding: 17px 13px 13px;
-        }
-
-        .cleaning-request {
-            align-items: flex-start;
-        }
-
-        .cleaning-badge {
-            font-size: 12px;
-        }
-
-        .cleaning-tenant {
-            font-size: 15px;
-        }
-    }
-
-    @media (max-width: 380px) {
-        .cleaning-stats {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-
-<div class="cleaning-page">
-
-    <!-- JUDUL -->
-    <div class="cleaning-heading">
-        <h1>Manajemen Pembersihan Kamar</h1>
-        <p>Kelola dan verifikasi permintaan penghuni.</p>
-    </div>
-
-    <!-- STATISTIK -->
-    <div class="cleaning-stats">
-
-        <div class="cleaning-stat stat-pending">
-            <div class="cleaning-stat-label">Menunggu</div>
-            <div class="cleaning-stat-number">
-                {{ $stats['pending'] }}
+<div class="space-y-6">
+    <!-- Header, Sistem Antrian & Filter Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-gray-900">Daftar Permintaan Pembersihan</h3>
+                <p class="text-sm text-gray-500 mt-1">Kelola, tinjau, dan verifikasi permintaan pembersihan kamar dari para penghuni.</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="{{ route('pengurus.cleaning.report') }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-lg transition-colors duration-150">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Lihat Laporan Selesai &rarr;
+                </a>
             </div>
         </div>
 
-        <div class="cleaning-stat stat-approved">
-            <div class="cleaning-stat-label">Disetujui</div>
-            <div class="cleaning-stat-number">
-                {{ $stats['approved'] }}
+        <!-- Info Sistem Antrian -->
+        <div class="mt-4 bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-2.5 text-blue-900">
+            <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="text-xs sm:text-sm leading-relaxed">
+                <strong class="font-bold text-blue-700">Sistem Antrean:</strong>
+                <span class="font-normal text-blue-700">Satu jadwal hanya dapat disetujui untuk satu permintaan dengan jeda antar jadwal minimal <strong>20 menit</strong>.</span>
             </div>
         </div>
 
-    </div>
+        <!-- Filter & Search Toolbar -->
+        <div class="mt-5 pt-5 border-t border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('pengurus.cleaning.index', ['status' => 'all', 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors duration-150 {{ $statusFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                    Semua Aktif
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $statusFilter === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-700' }}">{{ $activeTotal }}</span>
+                </a>
+                <a href="{{ route('pengurus.cleaning.index', ['status' => 'pending', 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors duration-150 {{ $statusFilter === 'pending' ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-50 text-amber-700 hover:bg-amber-100' }}">
+                    Menunggu
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $statusFilter === 'pending' ? 'bg-white/25 text-white' : 'bg-amber-200 text-amber-800' }}">{{ $totalPending }}</span>
+                </a>
+                <a href="{{ route('pengurus.cleaning.index', ['status' => 'approved', 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors duration-150 {{ $statusFilter === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}">
+                    Disetujui
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $statusFilter === 'approved' ? 'bg-white/20 text-white' : 'bg-emerald-200 text-emerald-800' }}">{{ $totalApproved }}</span>
+                </a>
+                @if($totalRescheduled > 0 || $statusFilter === 'rescheduled')
+                    <a href="{{ route('pengurus.cleaning.index', ['status' => 'rescheduled', 'search' => $search]) }}"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors duration-150 {{ $statusFilter === 'rescheduled' ? 'bg-blue-600 text-white shadow-xs' : 'bg-blue-50 text-blue-700 hover:bg-blue-100' }}">
+                        Diubah
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $statusFilter === 'rescheduled' ? 'bg-white/20 text-white' : 'bg-blue-200 text-blue-800' }}">{{ $totalRescheduled }}</span>
+                    </a>
+                @endif
+            </div>
 
-    <!-- SISTEM ANTREAN -->
-    <div class="cleaning-info">
-        <div class="cleaning-info-title">
-            ⓘ Sistem Antrean
-        </div>
-
-        <p>
-            Satu jadwal hanya dapat disetujui untuk satu permintaan.
-        </p>
-    </div>
-
-    <!-- DAFTAR PERMINTAAN -->
-    <div class="cleaning-list">
-
-        <h2>Daftar Permintaan Pembersihan</h2>
-
-        @forelse($schedules as $schedule)
-
-            @php
-                $statusValue = $schedule->status->value;
-
-                $statusLabel = match ($statusValue) {
-                    'pending' => 'Menunggu',
-                    'approved' => 'Disetujui',
-                    'rescheduled' => 'Diubah',
-                    'rejected' => 'Ditolak',
-                    'done' => 'Selesai',
-                    default => ucfirst($statusValue),
-                };
-
-                $badgeClass = match ($statusValue) {
-                    'pending' => 'badge-pending',
-                    'approved' => 'badge-approved',
-                    'rescheduled' => 'badge-rescheduled',
-                    'rejected' => 'badge-rejected',
-                    default => '',
-                };
-            @endphp
-
-            <div class="cleaning-request">
-
-                <div class="cleaning-request-main">
-
-                    <div class="cleaning-muted">
-                        Penghuni
-                    </div>
-
-                    <div class="cleaning-tenant">
-                        {{ $schedule->tenant->full_name ?? 'Penghuni tidak ditemukan' }}
-                    </div>
-
-                    <div class="cleaning-room" style="margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <span style="display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
-                            Kamar {{ $schedule->room?->room_number ?? $schedule->tenant?->room?->room_number ?? '-' }}
-                        </span>
-                        @if(!empty($schedule->note))
-                            <span style="font-size: 13px; color: #64748b; font-weight: 400;">Catatan: {{ $schedule->note }}</span>
-                        @endif
-                    </div>
-
-                    <div class="cleaning-muted cleaning-time">
-
-                        {{ $schedule->requested_date->translatedFormat('d M Y') }}
-
-                        &bull;
-
-                        {{ \Carbon\Carbon::parse($schedule->requested_time)->format('H:i') }}
-
-                        &bull;
-
-                        {{ $schedule->presence_status->value === 'occupied'
-                            ? 'Di Tempat'
-                            : 'Tidak di Tempat' }}
-
-                    </div>
-
+            <!-- Search Form -->
+            <form action="{{ route('pengurus.cleaning.index') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
+                <div class="relative flex-1 sm:flex-initial">
+                    <input type="text"
+                           name="search"
+                           value="{{ $search }}"
+                           placeholder="Cari penghuni, kamar, catatan..."
+                           class="w-full sm:w-64 pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
                 </div>
-
-                <span class="cleaning-badge {{ $badgeClass }}">
-                    {{ $statusLabel }}
-                </span>
-
-            </div>
-
-            <!-- TOMBOL SETUJUI DAN TOLAK -->
-            @if($statusValue === 'pending')
-
-                <div class="cleaning-actions">
-
-                    <!-- TOMBOL SETUJUI -->
-                    <form
-                        action="{{ route('pengurus.cleaning.update', $schedule) }}"
-                        method="POST"
-                    >
-                        @csrf
-                        @method('PUT')
-
-                        <input
-                            type="hidden"
-                            name="status"
-                            value="approved"
-                        >
-
-                        <button
-                            type="submit"
-                            class="cleaning-action cleaning-action-approve"
-                        >
-                            Setujui
-                        </button>
-                    </form>
-
-                    <!-- TOMBOL BUKA POPUP PENOLAKAN -->
-                    <button
-                        type="button"
-                        onclick="openRejectModal({
-                            actionUrl: @js(route('pengurus.cleaning.update', $schedule)),
-                            tenantName: @js($schedule->tenant->full_name ?? 'Penghuni'),
-                            roomLabel: @js('Kamar ' . ($schedule->room?->room_number ?? $schedule->tenant?->room?->room_number ?? '-')),
-                            scheduleTime: @js($schedule->requested_date->translatedFormat('d M Y') . ' • ' . \Carbon\Carbon::parse($schedule->requested_time)->format('H:i') . ' WIB')
-                        })"
-                        class="cleaning-action cleaning-action-reject"
-                    >
-                        Tolak
-                    </button>
-
-                </div>
-
-            @elseif($statusValue === 'approved')
-
-                <div class="cleaning-actions">
-
-                    <form
-                        action="{{ route('pengurus.cleaning.markAsDone', $schedule) }}"
-                        method="POST"
-                        style="grid-column: 1 / -1;"
-                    >
-                        @csrf
-
-                        <button
-                            type="submit"
-                            class="cleaning-action cleaning-action-done"
-                        >
-                            Tandai Selesai
-                        </button>
-                    </form>
-
-                </div>
-
-            @endif
-
-        @empty
-
-            <div class="cleaning-empty">
-                Belum ada permintaan pembersihan kamar.
-            </div>
-
-        @endforelse
-
-        <!-- PAGINATION -->
-        <div class="cleaning-pagination">
-            {{ $schedules->links() }}
+                <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer">
+                    Cari
+                </button>
+                @if($search)
+                    <a href="{{ route('pengurus.cleaning.index', ['status' => $statusFilter]) }}" class="px-2.5 py-1.5 text-xs text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                        Reset
+                    </a>
+                @endif
+            </form>
         </div>
-
-        <a
-            href="{{ route('pengurus.cleaning.report') }}"
-            class="cleaning-report-link"
-        >
-            Lihat Laporan Selesai &rarr;
-        </a>
-
     </div>
 
+    <!-- Main Table Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead>
+                    <tr class="bg-gray-50/75">
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Penghuni</th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Kamar</th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Jadwal Diminta</th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Keberadaan</th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Catatan</th>
+                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th scope="col" class="px-6 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white">
+                    @forelse($schedules as $schedule)
+                        @php
+                            $statusValue = $schedule->status->value;
+                            $roomNumber = $schedule->room?->room_number ?? $schedule->tenant?->room?->room_number ?? '-';
+                            $formattedTime = \Carbon\Carbon::parse($schedule->requested_time)->format('H:i');
+                        @endphp
+                        <tr class="hover:bg-gray-50/80 transition-colors duration-150">
+                            <!-- Penghuni -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="font-semibold text-gray-900">
+                                    {{ $schedule->tenant->full_name ?? 'Penghuni tidak ditemukan' }}
+                                </div>
+                                @if($schedule->tenant?->phone)
+                                    <div class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                                        <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                        </svg>
+                                        {{ $schedule->tenant->phone }}
+                                    </div>
+                                @endif
+                            </td>
+
+                            <!-- Kamar -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                    Kamar {{ $roomNumber }}
+                                </span>
+                            </td>
+
+                            <!-- Jadwal Diminta -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">
+                                    {{ $schedule->requested_date->translatedFormat('d M Y') }}
+                                </div>
+                                <div class="text-xs text-gray-500 mt-0.5">
+                                    {{ $formattedTime }} WIB
+                                </div>
+                            </td>
+
+                            <!-- Keberadaan -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($schedule->presence_status->value === 'occupied')
+                                    <span class="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                                        Di Tempat
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                        Tidak di Tempat
+                                    </span>
+                                @endif
+                            </td>
+
+                            <!-- Catatan -->
+                            <td class="px-6 py-4 text-sm text-gray-600 max-w-xs break-words">
+                                {{ $schedule->note ?: '-' }}
+                            </td>
+
+                            <!-- Status -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($statusValue === 'pending')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                        Menunggu
+                                    </span>
+                                @elseif($statusValue === 'approved')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Disetujui
+                                    </span>
+                                @elseif($statusValue === 'rescheduled')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                        Diubah
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                                        {{ ucfirst($statusValue) }}
+                                    </span>
+                                @endif
+                            </td>
+
+                            <!-- Aksi -->
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                @if($statusValue === 'pending')
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <form action="{{ route('pengurus.cleaning.update', $schedule) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="status" value="approved">
+                                            <button type="submit"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 rounded text-xs font-medium transition cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                Setujui
+                                            </button>
+                                        </form>
+
+                                        <button type="button"
+                                                onclick="openRejectModal({
+                                                    actionUrl: @js(route('pengurus.cleaning.update', $schedule)),
+                                                    tenantName: @js($schedule->tenant->full_name ?? 'Penghuni'),
+                                                    roomLabel: @js('Kamar ' . $roomNumber),
+                                                    scheduleTime: @js($schedule->requested_date->translatedFormat('d M Y') . ' • ' . $formattedTime . ' WIB')
+                                                })"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white border border-red-200 rounded text-xs font-medium transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            Tolak
+                                        </button>
+                                    </div>
+                                @elseif($statusValue === 'approved')
+                                    <form action="{{ route('pengurus.cleaning.markAsDone', $schedule) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-medium shadow-xs transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                            Tandai Selesai
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-xs text-gray-400">-</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 mb-3">
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <h4 class="text-base font-semibold text-gray-800">
+                                        {{ $search ? 'Tidak ada permintaan yang cocok dengan pencarian' : 'Belum ada permintaan pembersihan kamar' }}
+                                    </h4>
+                                    <p class="text-sm text-gray-500 mt-1 max-w-sm">
+                                        {{ $search ? 'Coba ubah kata kunci pencarian atau filter status.' : 'Permintaan pembersihan kamar yang diajukan penghuni akan tampil di sini.' }}
+                                    </p>
+                                    @if($search)
+                                        <a href="{{ route('pengurus.cleaning.index', ['status' => $statusFilter]) }}" class="mt-3 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                                            Hapus pencarian
+                                        </a>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($schedules->hasPages())
+            <div class="p-4 border-t border-gray-100 bg-gray-50/50">
+                {{ $schedules->links() }}
+            </div>
+        @endif
+    </div>
 </div>
 
 <!-- Modal Pesan Penolakan Pembersihan -->
@@ -717,5 +395,4 @@
         }
     });
 </script>
-
 @endsection

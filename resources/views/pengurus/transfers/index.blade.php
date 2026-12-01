@@ -13,20 +13,46 @@
                 @php
                     $currentStatus = request('status', 'all');
                     $tabs = [
-                        'all' => ['label' => 'Semua', 'count' => $counts['all']],
-                        'pending' => ['label' => 'Diajukan', 'count' => $counts['pending']],
-                        'approved' => ['label' => 'Disetujui', 'count' => $counts['approved']],
-                        'rejected' => ['label' => 'Ditolak', 'count' => $counts['rejected']],
+                        'all' => [
+                            'label' => 'Semua',
+                            'count' => $counts['all'],
+                            'active' => 'bg-indigo-600 text-white border-indigo-600 shadow-xs',
+                            'inactive' => 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200',
+                            'badgeActive' => 'bg-white/20 text-white',
+                            'badgeInactive' => 'bg-gray-200 text-gray-700',
+                        ],
+                        'pending' => [
+                            'label' => 'Diajukan',
+                            'count' => $counts['pending'],
+                            'active' => 'bg-amber-500 text-white border-amber-500 shadow-xs',
+                            'inactive' => 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100',
+                            'badgeActive' => 'bg-white/25 text-white',
+                            'badgeInactive' => 'bg-amber-200/70 text-amber-800',
+                        ],
+                        'approved' => [
+                            'label' => 'Disetujui',
+                            'count' => $counts['approved'],
+                            'active' => 'bg-emerald-600 text-white border-emerald-600 shadow-xs',
+                            'inactive' => 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+                            'badgeActive' => 'bg-white/20 text-white',
+                            'badgeInactive' => 'bg-emerald-200/70 text-emerald-800',
+                        ],
+                        'rejected' => [
+                            'label' => 'Ditolak',
+                            'count' => $counts['rejected'],
+                            'active' => 'bg-red-600 text-white border-red-600 shadow-xs',
+                            'inactive' => 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100',
+                            'badgeActive' => 'bg-white/20 text-white',
+                            'badgeInactive' => 'bg-red-200/70 text-red-800',
+                        ],
                     ];
                 @endphp
                 @foreach($tabs as $key => $tab)
                     <button type="submit" name="status" value="{{ $key }}"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer
-                            {{ $currentStatus === $key
-                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                                : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' }}">
+                            {{ $currentStatus === $key ? $tab['active'] : $tab['inactive'] }}">
                         {{ $tab['label'] }}
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $currentStatus === $key ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500' }}">
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $currentStatus === $key ? $tab['badgeActive'] : $tab['badgeInactive'] }}">
                             {{ $tab['count'] }}
                         </span>
                     </button>
