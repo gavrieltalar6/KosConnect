@@ -26,15 +26,17 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number'],
-            'floor' => ['nullable', 'integer', 'min:1'],
-            'monthly_price' => ['required', 'numeric', 'min:0'],
+            'floor' => ['bail', 'nullable', 'regex:/^[0-9]+$/', 'integer', 'min:1'],
+            'monthly_price' => ['bail', 'required', 'regex:/^[0-9]+$/', 'integer', 'min:0'],
             'status' => ['required', new Enum(RoomStatus::class)],
             'description' => ['nullable', 'string'],
         ], [
             'room_number.required' => 'Nomor kamar wajib diisi.',
             'room_number.unique' => 'Nomor kamar sudah terdaftar.',
+            'floor.regex' => 'Kolom tidak boleh berisi simbol dan huruf.',
             'monthly_price.required' => 'Harga bulanan wajib diisi.',
-            'monthly_price.numeric' => 'Harga harus berupa angka.',
+            'monthly_price.regex' => 'Kolom tidak boleh berisi simbol dan huruf.',
+            'monthly_price.integer' => 'Kolom tidak boleh berisi simbol dan huruf.',
             'status.required' => 'Status kamar wajib dipilih.',
         ]);
 
@@ -54,15 +56,17 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number,' . $room->id],
-            'floor' => ['nullable', 'integer', 'min:1'],
-            'monthly_price' => ['required', 'numeric', 'min:0'],
+            'floor' => ['bail', 'nullable', 'regex:/^[0-9]+$/', 'integer', 'min:1'],
+            'monthly_price' => ['bail', 'required', 'regex:/^[0-9]+$/', 'integer', 'min:0'],
             'status' => ['required', new Enum(RoomStatus::class)],
             'description' => ['nullable', 'string'],
         ], [
             'room_number.required' => 'Nomor kamar wajib diisi.',
             'room_number.unique' => 'Nomor kamar sudah terdaftar.',
+            'floor.regex' => 'Kolom tidak boleh berisi simbol dan huruf.',
             'monthly_price.required' => 'Harga bulanan wajib diisi.',
-            'monthly_price.numeric' => 'Harga harus berupa angka.',
+            'monthly_price.regex' => 'Kolom tidak boleh berisi simbol dan huruf.',
+            'monthly_price.integer' => 'Kolom tidak boleh berisi simbol dan huruf.',
             'status.required' => 'Status kamar wajib dipilih.',
         ]);
 

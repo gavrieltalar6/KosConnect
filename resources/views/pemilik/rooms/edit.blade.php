@@ -98,16 +98,18 @@
                         Harga Bulanan (Rp) <span class="text-red-500">*</span>
                     </label>
                     <input
-                        type="number"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]+"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                         id="monthly_price"
                         name="monthly_price"
-                        value="{{ old('monthly_price', $room->monthly_price) }}"
+                        value="{{ old('monthly_price', (int) $room->monthly_price) }}"
                         required
-                        min="0"
                         placeholder="Contoh: 750000"
                         class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     >
-                    <span class="text-xs text-gray-500 mt-1 block">Digunakan sebagai nominal tagihan bulanan kamar ini.</span>
+                    <span class="text-xs text-gray-500 mt-1 block">Digunakan sebagai nominal tagihan bulanan kamar ini (hanya angka).</span>
                 </div>
 
                 <div>

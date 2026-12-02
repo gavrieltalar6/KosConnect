@@ -46,6 +46,7 @@
                                             name: @js($staff->name),
                                             email: @js($staff->email),
                                             isActive: {{ $staff->is_active ? 'true' : 'false' }},
+                                            editUrl: @js(route('pemilik.pengurus.edit', $staff)),
                                             deactivateUrl: @js(route('pemilik.pengurus.deactivate', $staff)),
                                             activateUrl: @js(route('pemilik.pengurus.activate', $staff)),
                                             destroyUrl: @js(route('pemilik.pengurus.destroy', $staff))
@@ -117,6 +118,16 @@
                             </button>
                         </form>
 
+                        <!-- Tombol Edit Detail -->
+                        <a id="editDetailLink"
+                           href="#"
+                           class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white border border-blue-200 shadow-2xs transform transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                            Edit Detail
+                        </a>
+
                         <!-- Form Hapus -->
                         <form id="destroyPengurusForm" method="POST" onsubmit="return confirm('Yakin ingin menghapus akun pengurus ini secara permanen?')">
                             @csrf
@@ -154,11 +165,13 @@
     const editModalStatusBadge = document.getElementById('editModalStatusBadge');
     const toggleStatusForm = document.getElementById('toggleStatusForm');
     const toggleStatusBtn = document.getElementById('toggleStatusBtn');
+    const editDetailLink = document.getElementById('editDetailLink');
     const destroyPengurusForm = document.getElementById('destroyPengurusForm');
 
     function openEditModal(data) {
         editModalName.textContent = data.name;
         editModalEmail.textContent = data.email;
+        editDetailLink.href = data.editUrl;
         destroyPengurusForm.action = data.destroyUrl;
 
         if (data.isActive) {

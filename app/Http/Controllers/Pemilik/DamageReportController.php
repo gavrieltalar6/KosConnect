@@ -45,6 +45,7 @@ class DamageReportController extends Controller
         $openCount = DamageReport::where('status', DamageReportStatus::OPEN->value)->count();
         $inProgressCount = DamageReport::where('status', DamageReportStatus::IN_PROGRESS->value)->count();
         $resolvedCount = DamageReport::where('status', DamageReportStatus::RESOLVED->value)->count();
+        $cancelledCount = DamageReport::where('status', DamageReportStatus::CANCELLED->value)->count();
 
         return view('pemilik.damage_reports.index', compact(
             'reports',
@@ -53,7 +54,8 @@ class DamageReportController extends Controller
             'totalReports',
             'openCount',
             'inProgressCount',
-            'resolvedCount'
+            'resolvedCount',
+            'cancelledCount'
         ));
     }
 }

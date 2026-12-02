@@ -4,69 +4,6 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Stat Cards Overview -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Total Penghuni -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Penghuni</span>
-                    <h4 class="text-2xl font-bold text-gray-900 mt-1">{{ $totalTenants }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 017.75-1.35M16 3.13a4 4 0 010 7.75M12 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Reminder Aktif -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Pengingat Aktif</span>
-                    <h4 class="text-2xl font-bold text-emerald-600 mt-1">{{ $activeReminders }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tagihan Belum Lunas -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Belum Lunas</span>
-                    <h4 class="text-2xl font-bold text-amber-600 mt-1">{{ $unpaidInvoicesCount }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Telegram Terhubung -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Telegram Terhubung</span>
-                    <h4 class="text-2xl font-bold text-blue-600 mt-1">{{ $telegramLinkedCount }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.34-.674.34l.205-3.05 5.566-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.538-.196 1.006.128.832.894z"/>
-                    </svg>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Main Card -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4 sm:p-6 space-y-6">
         <!-- Header & Action -->
@@ -110,7 +47,15 @@
                 </a>
                 <a href="{{ route('pengurus.reminders.index', ['reminder_status' => 'inactive', 'search' => $search]) }}"
                    class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $filterStatus === 'inactive' ? 'bg-gray-700 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    Pengingat Nonaktif
+                    Pengingat Nonaktif ({{ $inactiveReminders }})
+                </a>
+                <a href="{{ route('pengurus.reminders.index', ['reminder_status' => 'unpaid', 'search' => $search]) }}"
+                   class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $filterStatus === 'unpaid' ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-50 text-amber-700 hover:bg-amber-100' }}">
+                    Belum Lunas ({{ $unpaidTenantsCount }})
+                </a>
+                <a href="{{ route('pengurus.reminders.index', ['reminder_status' => 'telegram_linked', 'search' => $search]) }}"
+                   class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $filterStatus === 'telegram_linked' ? 'bg-blue-600 text-white shadow-xs' : 'bg-blue-50 text-blue-700 hover:bg-blue-100' }}">
+                    Telegram Terhubung ({{ $telegramLinkedCount }})
                 </a>
             </div>
 

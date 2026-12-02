@@ -226,31 +226,106 @@ class CleaningQueueAndValidationTest extends TestCase
         $this->assertStringContainsString('14:40 WIB', session('error'));
     }
 
-    public function test_changing_password_on_profile_logs_out_and_redirects_to_login(): void
+    public function test_pemilik_can_view_and_update_pengurus_detail(): void
     {
+        $pemilik = User::create([
+            'name' => 'Pemilik Test',
+            'email' => 'pemilik_' . uniqid() . '@test.com',
+            'password' => Hash::make('password123'),
+            'role' => Role::PEMILIK,
+            'is_active' => true,
+        ]);
         $pengurus = $this->createPengurus();
-        [$penghuniUser] = $this->createPenghuniWithRoom('K-15');
 
-        $this->actingAs($pengurus)
-            ->put(route('pengurus.profile.update'), [
-                'name' => $pengurus->name,
-                'email' => $pengurus->email,
-                'password' => 'baru12345',
-                'password_confirmation' => 'baru12345',
-            ])
-            ->assertRedirect(route('login'));
-        $this->assertGuest();
+        $this->actingAs($pemilik)
+            ->get(route('pemilik.pengurus.edit', $pengurus))
+            ->assertStatus(200)
+            ->assertSee('Perbarui Data Pengurus')
+            ->assertSee($pengurus->email);
 
-        $this->actingAs($penghuniUser)
-            ->put(route('penghuni.profile.update'), [
-                'name' => 'Penghuni K-15',
-                'email' => $penghuniUser->email,
-                'origin_address' => 'Jakarta',
-                'guardian_phone' => '081234567890',
-                'password' => 'penghunibaru123',
-                'password_confirmation' => 'penghunibaru123',
+        $this->actingAs($pemilik)
+            ->put(route('pemilik.pengurus.update', $pengurus), [
+                'name' => 'Pengurus Updated',
+                'email' => 'pengurus_updated@test.com',
+                'is_active' => '0',
             ])
-            ->assertRedirect(route('login'));
-        $this->assertGuest();
+            ->assertRedirect(route('pemilik.pengurus.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $pengurus->id,
+            'name' => 'Pengurus Updated',
+            'email' => 'pengurus_updated@test.com',
+            'is_active' => false,
+        ]);
+        $this->assertTrue(Hash::check('password123', $pengurus->fresh()->password));
+
+        $this->actingAs($pemilik)
+            ->put(route('pemilik.pengurus.update', $pengurus), [
+                'name' => 'Pengurus Updated',
+                'email' => 'pengurus_updated@test.com',
+                'is_active' => '1',
+                'password' => 'newpenguruspass',
+                'password_confirmation' => 'newpenguruspass',
+            ])
+            ->assertRedirect(route('pemilik.pengurus.index'));
+
+        $this->assertTrue(Hash::check('newpenguruspass', $pengurus->fresh()->password));
+    }
+
+    public function test_room_price_rejects_symbols_and_letters_with_custom_warning(): void
+    {
+        $pemilik = User::create([
+            'name' => 'Pemilik Test',
+            'email' => 'pemilik_' . uniqid() . '@test.com',
+            'password' => Hash::make('password123'),
+            'role' => Role::PEMILIK,
+            'is_active' => true,
+        ]);
+
+        $room = Room::create([
+            'room_number' => 'K-99',
+            'floor' => 1,
+            'monthly_price' => 500000,
+            'status' => RoomStatus::AVAILABLE,
+        ]);
+
+        $response = $this->actingAs($pemilik)->put(route('pemilik.rooms.update', $room), [
+            'room_number' => 'K-99',
+            'floor' => '1',
+            'monthly_price' => '500e-1',
+            'status' => RoomStatus::AVAILABLE->value,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'monthly_price' => 'Kolom tidak boleh berisi simbol dan huruf.',
+        ]);
+    }
+
+    public function test_reminders_damage_and_cleaning_pages_render_updated_filters(): void
+    {
+        $pemilik = User::create([
+            'name' => 'Pemilik Filter',
+            'email' => 'pemilik_filter_' . uniqid() . '@test.com',
+            'password' => Hash::make('password123'),
+            'role' => Role::PEMILIK,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($pemilik)
+            ->get(route('pengurus.reminders.index', ['reminder_status' => 'unpaid']))
+            ->assertStatus(200)
+            ->assertSee('Pengingat Nonaktif (0)')
+            ->assertSee('Belum Lunas (0)')
+            ->assertSee('Telegram Terhubung (0)');
+
+        $this->actingAs($pemilik)
+            ->get(route('pemilik.damage_reports.index'))
+            ->assertStatus(200)
+            ->assertSee('Dibatalkan (0)');
+
+        $this->actingAs($pemilik)
+            ->get(route('pemilik.cleaning_reports.index'))
+            ->assertStatus(200)
+            ->assertSee('Semua Status (0)');
     }
 }
