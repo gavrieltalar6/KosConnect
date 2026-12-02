@@ -68,7 +68,7 @@
                 >
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700">
                         Email Login <span class="text-red-500">*</span>
@@ -96,40 +96,6 @@
                         <option value="1" {{ (string) old('is_active', (int) $user->is_active) === '1' ? 'selected' : '' }}>Aktif</option>
                         <option value="0" {{ (string) old('is_active', (int) $user->is_active) === '0' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                <div>
-                    <label for="password" class="block text-sm font-medium text-gray-700">
-                        Password Baru
-                    </label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        minlength="6"
-                        autocomplete="new-password"
-                        placeholder="Kosongkan jika tidak diubah..."
-                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    >
-                    <span class="text-xs text-gray-500 mt-1 block">Minimal 6 karakter. Kosongkan jika tidak ingin mengubah password.</span>
-                </div>
-
-                <div>
-                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700">
-                        Konfirmasi Password Baru
-                    </label>
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        minlength="6"
-                        autocomplete="new-password"
-                        placeholder="Ketik ulang password baru..."
-                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    >
-                    <span class="text-xs text-gray-500 mt-1 block">Pastikan sama persis dengan kolom password baru.</span>
                 </div>
             </div>
 

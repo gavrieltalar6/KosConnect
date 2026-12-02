@@ -257,19 +257,6 @@ class CleaningQueueAndValidationTest extends TestCase
             'email' => 'pengurus_updated@test.com',
             'is_active' => false,
         ]);
-        $this->assertTrue(Hash::check('password123', $pengurus->fresh()->password));
-
-        $this->actingAs($pemilik)
-            ->put(route('pemilik.pengurus.update', $pengurus), [
-                'name' => 'Pengurus Updated',
-                'email' => 'pengurus_updated@test.com',
-                'is_active' => '1',
-                'password' => 'newpenguruspass',
-                'password_confirmation' => 'newpenguruspass',
-            ])
-            ->assertRedirect(route('pemilik.pengurus.index'));
-
-        $this->assertTrue(Hash::check('newpenguruspass', $pengurus->fresh()->password));
     }
 
     public function test_room_price_rejects_symbols_and_letters_with_custom_warning(): void
