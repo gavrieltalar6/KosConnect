@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Bantuan Reset Password')
-@section('header', 'Bantuan Reset Password Pengguna')
+@section('header', 'Bantuan Reset Password')
 
 @section('content')
 <div class="space-y-6">

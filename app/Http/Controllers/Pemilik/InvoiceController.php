@@ -16,7 +16,7 @@ class InvoiceController extends Controller
         $statusFilter = $request->input('status', 'all');
         $search = trim((string) $request->input('search', ''));
 
-        $query = Invoice::with('tenant', 'room')->latest();
+        $query = Invoice::with('tenant', 'room', 'payments.recorder')->latest();
 
         if (in_array($statusFilter, [InvoiceStatus::UNPAID->value, InvoiceStatus::PAID->value], true)) {
             $query->where('status', $statusFilter);

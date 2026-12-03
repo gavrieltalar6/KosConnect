@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Manajemen Tagihan')
-@section('header', 'Daftar Tagihan')
+@section('header', 'Manajemen Tagihan')
 
 @section('content')
 <div class="space-y-6">
@@ -118,12 +118,33 @@
                                         Bayar
                                     </a>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 text-gray-500 border border-gray-200 rounded text-xs font-medium">
-                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    @php
+                                        $latestPayment = $invoice->payments->sortByDesc('id')->first();
+                                        $isManualPayment = $latestPayment && !is_null($latestPayment->recorded_by);
+                                        $paymentMethod = $latestPayment?->method
+                                            ?: ($isManualPayment ? 'Manual (Pengurus)' : 'Midtrans');
+                                        $paymentNote = $latestPayment?->note ?: '-';
+                                        $paidAtLabel = ($latestPayment?->paid_at ?? $invoice->paid_at)?->format('d M Y, H:i') ?? '-';
+                                        $recordedBy = $isManualPayment ? ($latestPayment->recorder?->name ?? 'Pengurus') : 'Otomatis (Midtrans)';
+                                    @endphp
+                                    <button type="button"
+                                            onclick="openPaymentDetailModal({{ json_encode([
+                                                'tenant' => $invoice->tenant->full_name ?? '-',
+                                                'room' => $invoice->room ? 'Kamar ' . $invoice->room->room_number : '-',
+                                                'period' => $invoice->period,
+                                                'amount' => 'Rp ' . number_format($invoice->amount, 0, ',', '.'),
+                                                'paidAt' => $paidAtLabel,
+                                                'method' => $paymentMethod,
+                                                'recordedBy' => $recordedBy,
+                                                'note' => $paymentNote,
+                                            ]) }})"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white border border-indigo-200 rounded text-xs font-medium transition cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                         </svg>
-                                        Selesai
-                                    </span>
+                                        Detail Pembayaran
+                                    </button>
                                 @endif
                             </td>
                         </tr>
@@ -145,4 +166,119 @@
         @endif
     </div>
 </div>
+
+<!-- Modal Detail Pembayaran -->
+<div id="paymentDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div id="paymentDetailBackdrop" onclick="closePaymentDetailModal()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs transition-opacity duration-300 opacity-0"></div>
+        <div id="paymentDetailPanel" class="relative z-10 w-full max-w-md bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all duration-300 opacity-0 scale-95 translate-y-4">
+            <div class="bg-indigo-700 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 class="text-base font-bold text-white">Detail Pembayaran</h3>
+                </div>
+                <button type="button" onclick="closePaymentDetailModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100 text-sm">
+                    <div>
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Penghuni</span>
+                        <p id="pdTenant" class="font-bold text-gray-900 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Kamar</span>
+                        <p id="pdRoom" class="font-semibold text-indigo-700 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Periode</span>
+                        <p id="pdPeriod" class="font-semibold text-gray-800 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Total Dibayar</span>
+                        <p id="pdAmount" class="font-bold text-emerald-700 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Tanggal Bayar</span>
+                        <p id="pdPaidAt" class="text-xs font-medium text-gray-700 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Metode Bayar</span>
+                        <p id="pdMethod" class="text-xs font-bold text-indigo-700 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Diproses / Dicatat Oleh</span>
+                    <p id="pdRecordedBy" class="text-sm font-medium text-gray-800 mt-1"></p>
+                </div>
+
+                <div>
+                    <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Catatan Pembayaran</span>
+                    <div id="pdNote" class="mt-1.5 p-3.5 bg-gray-50 rounded-xl text-sm text-gray-700 leading-relaxed whitespace-pre-line border border-gray-100"></div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-3.5 flex justify-end border-t border-gray-100">
+                <button type="button" onclick="closePaymentDetailModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-lg transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPaymentDetailModal(data) {
+        document.getElementById('pdTenant').textContent = data.tenant;
+        document.getElementById('pdRoom').textContent = data.room;
+        document.getElementById('pdPeriod').textContent = data.period;
+        document.getElementById('pdAmount').textContent = data.amount;
+        document.getElementById('pdPaidAt').textContent = data.paidAt;
+        document.getElementById('pdMethod').textContent = data.method;
+        document.getElementById('pdRecordedBy').textContent = data.recordedBy;
+        document.getElementById('pdNote').textContent = data.note;
+
+        const modal = document.getElementById('paymentDetailModal');
+        const backdrop = document.getElementById('paymentDetailBackdrop');
+        const panel = document.getElementById('paymentDetailPanel');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                backdrop.classList.add('opacity-100');
+                panel.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
+                panel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            });
+        });
+    }
+
+    function closePaymentDetailModal() {
+        const modal = document.getElementById('paymentDetailModal');
+        const backdrop = document.getElementById('paymentDetailBackdrop');
+        const panel = document.getElementById('paymentDetailPanel');
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+        panel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }, 280);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !document.getElementById('paymentDetailModal').classList.contains('hidden')) {
+            closePaymentDetailModal();
+        }
+    });
+</script>
 @endsection

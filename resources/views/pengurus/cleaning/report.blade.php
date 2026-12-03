@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Kebersihan')
-@section('header', 'Laporan Seluruh Kebersihan Kamar')
+@section('title', 'Riwayat Kebersihan')
+@section('header', 'Riwayat Kebersihan')
 
 @section('content')
 <div class="space-y-6">
@@ -62,7 +62,7 @@
 
             <a href="{{ route('pengurus.cleaning.index') }}"
                class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-lg transition-colors duration-150 shrink-0">
-                Lihat Verifikasi Jadwal &rarr;
+                Lihat Jadwal Kebersihan &rarr;
             </a>
         </div>
 

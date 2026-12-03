@@ -63,11 +63,16 @@ class PengurusController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:users,email,' . $user->id],
-            'is_active' => ['nullable', 'boolean'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'is_active' => ['required', 'boolean'],
+        ], [
+            'name.required' => 'Nama pengurus wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
         ]);
 
-        $user->update($validated);
+    $user->update($validated);
 
         return redirect()->route('pemilik.pengurus.index')
             ->with('success', 'Data pengurus berhasil diperbarui.');

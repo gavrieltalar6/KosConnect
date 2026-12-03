@@ -41,6 +41,10 @@ class ReminderController extends Controller
             $query->where('is_reminder_active', true);
         } elseif ($filterStatus === 'inactive') {
             $query->where('is_reminder_active', false);
+        } elseif ($filterStatus === 'unpaid') {
+            $query->whereHas('invoices', fn ($q) => $q->where('status', InvoiceStatus::UNPAID));
+        } elseif ($filterStatus === 'telegram_linked') {
+            $query->whereNotNull('telegram_chat_id');
         }
 
         $tenants = $query->orderBy('full_name', 'asc')->paginate(10)->withQueryString();
@@ -76,9 +80,13 @@ class ReminderController extends Controller
             ];
         });
 
-        // Overview Metric Cards
+        // Overview Filter Counts
         $totalTenants = Tenant::where('status', 'active')->count();
         $activeReminders = Tenant::where('status', 'active')->where('is_reminder_active', true)->count();
+        $inactiveReminders = Tenant::where('status', 'active')->where('is_reminder_active', false)->count();
+        $unpaidTenantsCount = Tenant::where('status', 'active')
+            ->whereHas('invoices', fn ($q) => $q->where('status', InvoiceStatus::UNPAID))
+            ->count();
         $unpaidInvoicesCount = Invoice::where('status', InvoiceStatus::UNPAID)->count();
         $telegramLinkedCount = Tenant::where('status', 'active')->whereNotNull('telegram_chat_id')->count();
 
@@ -91,6 +99,8 @@ class ReminderController extends Controller
             'filterStatus',
             'totalTenants',
             'activeReminders',
+            'inactiveReminders',
+            'unpaidTenantsCount',
             'unpaidInvoicesCount',
             'telegramLinkedCount',
             'botUsername'

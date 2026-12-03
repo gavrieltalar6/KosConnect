@@ -1,72 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Monitoring Kerusakan')
-@section('header', 'Monitoring Laporan Kerusakan Fasilitas')
+@section('title', 'Riwayat Kerusakan')
+@section('header', 'Riwayat Kerusakan')
 
 @section('content')
 <div class="space-y-6">
-    <!-- Stat Cards Overview -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Total -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Laporan</span>
-                    <h4 class="text-2xl font-bold text-gray-900 mt-1">{{ $totalReports }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Menunggu -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Menunggu Diproses</span>
-                    <h4 class="text-2xl font-bold text-amber-600 mt-1">{{ $openCount }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sedang Diproses -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Sedang Ditangani</span>
-                    <h4 class="text-2xl font-bold text-blue-600 mt-1">{{ $inProgressCount }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Selesai -->
-        <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Tuntas Ditangani</span>
-                    <h4 class="text-2xl font-bold text-emerald-600 mt-1">{{ $resolvedCount }}</h4>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Filter & Search Toolbar Card -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -90,7 +27,7 @@
                 </a>
                 <a href="{{ route('pemilik.damage_reports.index', ['status' => 'cancelled']) }}"
                    class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $statusFilter === 'cancelled' ? 'bg-gray-700 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    Dibatalkan
+                    Dibatalkan ({{ $cancelledCount }})
                 </a>
             </div>
 
@@ -132,7 +69,7 @@
                             Lokasi
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Laporan Kerusakan
+                            Riwayat Kerusakan
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             Pengurus Penanggung Jawab
@@ -283,7 +220,7 @@
                                     </svg>
                                 </div>
                                 <h4 class="text-base font-semibold text-gray-800">
-                                    {{ $search ? 'Tidak ada laporan yang cocok dengan pencarian' : 'Belum ada laporan kerusakan' }}
+                                    {{ $search ? 'Tidak ada riwayat yang cocok dengan pencarian' : 'Belum ada riwayat kerusakan' }}
                                 </h4>
                                 <p class="text-sm text-gray-500 mt-1 max-w-sm">
                                     {{ $search ? 'Coba ganti kata kunci pencarian Anda.' : 'Seluruh data kerusakan yang diajukan oleh penghuni akan tampil di sini untuk pengawasan pemilik.' }}
@@ -319,7 +256,7 @@
                     <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 class="text-base font-bold text-white">Detail Laporan Kerusakan Fasilitas</h3>
+                    <h3 class="text-base font-bold text-white">Detail Riwayat Kerusakan Fasilitas</h3>
                 </div>
                 <button type="button" onclick="closeDetailModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

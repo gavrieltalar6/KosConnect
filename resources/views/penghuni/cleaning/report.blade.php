@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('title', 'Laporan Kebersihan')
-@section('header', 'Laporan Kebersihan Kamar')
+@section('title', 'Riwayat Kebersihan')
+@section('header', 'Riwayat Kebersihan')
 
 @section('content')
 <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200/80">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
         <div>
-            <h3 class="text-lg font-semibold text-gray-800">Riwayat Laporan Kebersihan</h3>
+            <h3 class="text-lg font-semibold text-gray-800">Riwayat Kebersihan</h3>
             <p class="text-xs text-gray-500 mt-0.5">Daftar pengajuan pembersihan kamar yang telah selesai atau ditolak.</p>
         </div>
 

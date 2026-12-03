@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Daftar Kamar')
+@section('title', 'Manajemen Kamar')
 @section('header', 'Manajemen Kamar')
 
 @section('content')
