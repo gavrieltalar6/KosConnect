@@ -69,6 +69,7 @@ class CleaningQueueAndValidationTest extends TestCase
 
         $targetDate = now()->addDay()->format('Y-m-d');
 
+        // Pengajuan yang masih PENDING belum memblokir penghuni lain untuk memilih jam yang sama
         CleaningSchedule::create([
             'tenant_id' => $tenant1->id,
             'room_id' => $room1->id,
@@ -78,23 +79,37 @@ class CleaningQueueAndValidationTest extends TestCase
             'status' => CleaningScheduleStatus::PENDING,
         ]);
 
-        // 02:19 (19 menit setelah 02:00) harus ditolak
+        $sameSlotWhilePending = $this->actingAs($user2)->post(route('penghuni.cleaning.store'), [
+            'requested_date' => $targetDate,
+            'requested_time' => '02:00',
+            'presence_status' => 'occupied',
+        ]);
+        $sameSlotWhilePending->assertRedirect(route('penghuni.cleaning.index'));
+        $sameSlotWhilePending->assertSessionHas('success');
+        $this->assertDatabaseCount('cleaning_schedules', 2);
+
+        // Setelah salah satu jadwal APPROVED, barulah berlaku jeda minimal 20 menit
+        CleaningSchedule::where('tenant_id', $tenant1->id)->update([
+            'status' => CleaningScheduleStatus::APPROVED,
+        ]);
+
+        // 02:19 (19 menit setelah 02:00 yang sudah approved) harus ditolak
         $tooSoon = $this->actingAs($user2)->post(route('penghuni.cleaning.store'), [
             'requested_date' => $targetDate,
             'requested_time' => '02:19',
             'presence_status' => 'occupied',
         ]);
         $tooSoon->assertSessionHas('error');
-        $this->assertDatabaseCount('cleaning_schedules', 1);
+        $this->assertDatabaseCount('cleaning_schedules', 2);
 
-        // 01:41 (19 menit sebelum 02:00) harus ditolak
+        // 01:41 (19 menit sebelum 02:00 yang sudah approved) harus ditolak
         $tooCloseBefore = $this->actingAs($user2)->post(route('penghuni.cleaning.store'), [
             'requested_date' => $targetDate,
             'requested_time' => '01:41',
             'presence_status' => 'occupied',
         ]);
         $tooCloseBefore->assertSessionHas('error');
-        $this->assertDatabaseCount('cleaning_schedules', 1);
+        $this->assertDatabaseCount('cleaning_schedules', 2);
 
         // 02:20 (tepat 20 menit setelah 02:00) harus diterima
         $exact20After = $this->actingAs($user2)->post(route('penghuni.cleaning.store'), [
@@ -104,7 +119,7 @@ class CleaningQueueAndValidationTest extends TestCase
         ]);
         $exact20After->assertRedirect(route('penghuni.cleaning.index'));
         $exact20After->assertSessionHas('success');
-        $this->assertDatabaseCount('cleaning_schedules', 2);
+        $this->assertDatabaseCount('cleaning_schedules', 3);
     }
 
     public function test_pengurus_cleaning_index_and_report_support_filters(): void
@@ -203,7 +218,7 @@ class CleaningQueueAndValidationTest extends TestCase
             'requested_date' => $targetDate,
             'requested_time' => '14:00',
             'presence_status' => PresenceStatus::OCCUPIED,
-            'status' => CleaningScheduleStatus::PENDING,
+            'status' => CleaningScheduleStatus::APPROVED,
         ]);
 
         CleaningSchedule::create([
@@ -212,7 +227,7 @@ class CleaningQueueAndValidationTest extends TestCase
             'requested_date' => $targetDate,
             'requested_time' => '14:20',
             'presence_status' => PresenceStatus::VACANT,
-            'status' => CleaningScheduleStatus::PENDING,
+            'status' => CleaningScheduleStatus::APPROVED,
         ]);
 
         // 14:04 bentrok dengan 14:00, dan karena 14:20 juga sudah terisi, sistem harus menyarankan 14:40 WIB
@@ -314,5 +329,51 @@ class CleaningQueueAndValidationTest extends TestCase
             ->get(route('pemilik.cleaning_reports.index'))
             ->assertStatus(200)
             ->assertSee('Semua Status (0)');
+    }
+
+    public function test_paid_invoices_show_payment_detail_with_method_and_note(): void
+    {
+        $pemilik = User::create([
+            'name' => 'Pemilik Invoice',
+            'email' => 'pemilik_inv_' . uniqid() . '@test.com',
+            'password' => Hash::make('password123'),
+            'role' => Role::PEMILIK,
+            'is_active' => true,
+        ]);
+        $pengurus = $this->createPengurus();
+        [$penghuniUser, $tenant, $room] = $this->createPenghuniWithRoom('K-55');
+
+        $invoice = \App\Models\Invoice::create([
+            'tenant_id' => $tenant->id,
+            'room_id' => $room->id,
+            'period' => '2026-12',
+            'amount' => 750000,
+            'due_date' => now()->addDays(5)->toDateString(),
+            'status' => \App\Enums\InvoiceStatus::PAID,
+            'paid_at' => now(),
+        ]);
+
+        \App\Models\Payment::create([
+            'invoice_id' => $invoice->id,
+            'recorded_by' => $pengurus->id,
+            'amount' => 750000,
+            'paid_at' => now(),
+            'method' => 'Transfer BCA',
+            'note' => 'Sudah lunas via transfer',
+        ]);
+
+        $this->actingAs($pemilik)
+            ->get(route('pemilik.invoices.index'))
+            ->assertStatus(200)
+            ->assertSee('Detail Pembayaran')
+            ->assertSee('Transfer BCA')
+            ->assertSee('Sudah lunas via transfer');
+
+        $this->actingAs($penghuniUser)
+            ->get(route('penghuni.invoices.index'))
+            ->assertStatus(200)
+            ->assertSee('Detail Pembayaran')
+            ->assertSee('Transfer BCA')
+            ->assertSee('Sudah lunas via transfer');
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Monitoring Kerusakan')
-@section('header', 'Monitoring Laporan Kerusakan Fasilitas')
+@section('title', 'Riwayat Kerusakan')
+@section('header', 'Riwayat Kerusakan')
 
 @section('content')
 <div class="space-y-6">
@@ -69,7 +69,7 @@
                             Lokasi
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Laporan Kerusakan
+                            Riwayat Kerusakan
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             Pengurus Penanggung Jawab
@@ -220,7 +220,7 @@
                                     </svg>
                                 </div>
                                 <h4 class="text-base font-semibold text-gray-800">
-                                    {{ $search ? 'Tidak ada laporan yang cocok dengan pencarian' : 'Belum ada laporan kerusakan' }}
+                                    {{ $search ? 'Tidak ada riwayat yang cocok dengan pencarian' : 'Belum ada riwayat kerusakan' }}
                                 </h4>
                                 <p class="text-sm text-gray-500 mt-1 max-w-sm">
                                     {{ $search ? 'Coba ganti kata kunci pencarian Anda.' : 'Seluruh data kerusakan yang diajukan oleh penghuni akan tampil di sini untuk pengawasan pemilik.' }}
@@ -256,7 +256,7 @@
                     <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 class="text-base font-bold text-white">Detail Laporan Kerusakan Fasilitas</h3>
+                    <h3 class="text-base font-bold text-white">Detail Riwayat Kerusakan Fasilitas</h3>
                 </div>
                 <button type="button" onclick="closeDetailModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

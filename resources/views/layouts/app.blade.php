@@ -119,7 +119,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M9 12l2 2 4-4m5-6v16H4V4h16z"/>
                         </svg>
-                        <span>Laporan Kebersihan</span>
+                        <span>Riwayat Kebersihan</span>
                     </a>
 
                     <a href="{{ route('pengurus.transfers.index') }}"
@@ -204,7 +204,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M9 12l2 2 4-4m5-6v16H4V4h16z"/>
                         </svg>
-                        <span>Laporan Kebersihan</span>
+                        <span>Riwayat Kebersihan</span>
                     </a>
 
                     <a href="{{ route('pengurus.damage_reports.index') }}"
@@ -289,7 +289,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M9 12l2 2 4-4m5-6v16H4V4h16z"/>
                         </svg>
-                        <span>Laporan Kebersihan</span>
+                        <span>Riwayat Kebersihan</span>
                     </a>
 
                     <a href="{{ route('penghuni.transfers.index') }}"

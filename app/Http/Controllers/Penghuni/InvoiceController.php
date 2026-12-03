@@ -16,7 +16,7 @@ class InvoiceController extends Controller
         $tenant = Auth::user()->tenant;
 
         $invoices = $tenant
-            ? Invoice::with('room', 'payments')->where('tenant_id', $tenant->id)->orderByDesc('due_date')->get()
+            ? Invoice::with('room', 'payments.recorder')->where('tenant_id', $tenant->id)->orderByDesc('due_date')->get()
             : collect();
 
         $totalUnpaid = $invoices->where('status', InvoiceStatus::UNPAID)->sum('amount');

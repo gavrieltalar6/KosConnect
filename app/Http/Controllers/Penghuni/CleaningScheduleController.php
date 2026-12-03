@@ -98,12 +98,11 @@ class CleaningScheduleController extends Controller
         ]);
 
         $activeStatuses = [
-            CleaningScheduleStatus::PENDING->value,
             CleaningScheduleStatus::APPROVED->value,
             CleaningScheduleStatus::RESCHEDULED->value,
         ];
 
-        // Periksa jeda minimal 20 menit dengan jadwal aktif penghuni lain
+        // Periksa jeda minimal 20 menit dengan jadwal yang sudah disetujui pengurus
         $conflict = CleaningSchedule::findConflictingSchedule(
             $validated['requested_date'],
             $validated['requested_time'],
@@ -193,7 +192,6 @@ class CleaningScheduleController extends Controller
         ]);
 
         $activeStatuses = [
-            CleaningScheduleStatus::PENDING->value,
             CleaningScheduleStatus::APPROVED->value,
             CleaningScheduleStatus::RESCHEDULED->value,
         ];
@@ -260,7 +258,6 @@ class CleaningScheduleController extends Controller
     {
         $schedules = CleaningSchedule::query()
             ->whereIn('status', [
-                CleaningScheduleStatus::PENDING->value,
                 CleaningScheduleStatus::APPROVED->value,
                 CleaningScheduleStatus::RESCHEDULED->value,
             ])

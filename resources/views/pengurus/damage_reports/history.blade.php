@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Riwayat Kerusakan')
-@section('header', 'Riwayat Laporan Kerusakan')
+@section('header', 'Riwayat Kerusakan')
 
 @section('content')
 <div class="space-y-6">
@@ -17,14 +17,12 @@
                 </span>
                 <a href="{{ route('pengurus.damage_reports.index') }}" 
                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-lg transition-colors duration-150">
-                    &larr; Kembali ke Laporan Aktif
+                    &larr;ke Laporan Aktif
                 </a>
             </div>
         </div>
 
-        <!-- Search Toolbar -->
-        <div class="mt-6 pt-5 border-t border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <span class="text-xs text-gray-500">Menampilkan seluruh data perbaikan yang telah diselesaikan.</span>
+            <!-- Search Form -->
             <form action="{{ route('pengurus.damage_reports.history') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
                 <div class="relative flex-1 sm:flex-initial">
                     <input type="text" 
@@ -61,7 +59,7 @@
                             Lokasi
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Laporan Kerusakan
+                            Riwayat Kerusakan
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             Ditangani Oleh
@@ -224,7 +222,7 @@
                     <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 class="text-base font-bold text-white">Detail Riwayat Laporan Kerusakan</h3>
+                    <h3 class="text-base font-bold text-white">Detail Riwayat Kerusakan</h3>
                 </div>
                 <button type="button" onclick="closeDetailModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

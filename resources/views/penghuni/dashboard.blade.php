@@ -2,7 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Penghuni')
-@section('header', 'Dashboard Penghuni')
+@section('header', 'Dashboard')
 
 @section('content')
 <div class="space-y-6">

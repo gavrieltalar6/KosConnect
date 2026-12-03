@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Jadwal Kebersihan')
-@section('header', 'Riwayat Pengajuan Kebersihan')
+@section('header', 'Jadwal Kebersihan')
 
 @section('content')
 <div class="space-y-6">
@@ -46,7 +46,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    Lihat Laporan &rarr;
+                    Lihat Riwayat &rarr;
                 </a>
 
                 @if($hasActiveRoom)

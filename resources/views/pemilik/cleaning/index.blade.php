@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Laporan Kebersihan')
-@section('header', 'Monitoring Laporan Kebersihan Kamar')
+@section('title', 'Riwayat Kebersihan')
+@section('header', 'Riwayat Kebersihan')
 
 @section('content')
 <div class="space-y-6">
