@@ -62,19 +62,32 @@ class DamageReportController extends Controller
         ));
     }
 
-    // Menampilkan riwayat laporan yang sudah selesai
+    // Menampilkan riwayat laporan yang sudah selesai atau ditolak
     public function history(Request $request)
     {
+        $statusFilter = $request->query('status', 'all');
         $search = $request->query('search');
 
+        $historyStatuses = [
+            DamageReportStatus::RESOLVED->value,
+            DamageReportStatus::REJECTED->value,
+        ];
+
         $baseQuery = DamageReport::with(['tenant', 'room', 'handler'])
-            ->where('status', DamageReportStatus::RESOLVED->value);
+            ->whereIn('status', $historyStatuses);
+
+        if (in_array($statusFilter, $historyStatuses, true)) {
+            $baseQuery->where('status', $statusFilter);
+        } else {
+            $statusFilter = 'all';
+        }
 
         if (!empty($search)) {
             $baseQuery->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
                   ->orWhere('shared_area_detail', 'like', "%{$search}%")
+                  ->orWhere('rejection_reason', 'like', "%{$search}%")
                   ->orWhereHas('tenant', function ($tq) use ($search) {
                       $tq->where('full_name', 'like', "%{$search}%");
                   })
@@ -87,9 +100,20 @@ class DamageReportController extends Controller
             });
         }
 
-        $reports = $baseQuery->latest('resolved_at')->paginate(10)->withQueryString();
+        $reports = $baseQuery->latest('resolved_at')->latest('updated_at')->paginate(10)->withQueryString();
 
-        return view('pengurus.damage_reports.history', compact('reports', 'search'));
+        $resolvedCount = DamageReport::where('status', DamageReportStatus::RESOLVED->value)->count();
+        $rejectedCount = DamageReport::where('status', DamageReportStatus::REJECTED->value)->count();
+        $totalHistory = $resolvedCount + $rejectedCount;
+
+        return view('pengurus.damage_reports.history', compact(
+            'reports',
+            'statusFilter',
+            'search',
+            'resolvedCount',
+            'rejectedCount',
+            'totalHistory'
+        ));
     }
 
     // Memperbarui status laporan kerusakan
@@ -102,15 +126,25 @@ class DamageReportController extends Controller
                 ->with('error', 'Laporan ini telah dibatalkan oleh penghuni dan tidak dapat diproses.');
         }
 
-        // Cegah perubahan bila laporan sudah selesai
+        // Cegah perubahan bila laporan sudah selesai atau ditolak
         if ($report->status === DamageReportStatus::RESOLVED || $report->status?->value === 'resolved') {
             return redirect()
                 ->route('pengurus.damage_reports.index')
                 ->with('error', 'Laporan ini sudah berstatus selesai.');
         }
 
+        if ($report->status === DamageReportStatus::REJECTED || $report->status?->value === 'rejected') {
+            return redirect()
+                ->route('pengurus.damage_reports.index')
+                ->with('error', 'Laporan ini sudah berstatus ditolak.');
+        }
+
         $validated = $request->validate([
-            'status' => ['required', 'in:in_progress,resolved'],
+            'status' => ['required', 'in:in_progress,resolved,rejected'],
+            'rejection_reason' => ['required_if:status,rejected', 'nullable', 'string', 'max:1000'],
+        ], [
+            'rejection_reason.required_if' => 'Alasan penolakan wajib diisi.',
+            'rejection_reason.max' => 'Alasan penolakan maksimal 1000 karakter.',
         ]);
 
         $newStatus = $validated['status'];
@@ -122,13 +156,19 @@ class DamageReportController extends Controller
 
         if ($newStatus === 'resolved') {
             $updateData['resolved_at'] = now();
+            $updateData['rejection_reason'] = null;
+        } elseif ($newStatus === 'rejected') {
+            $updateData['resolved_at'] = now();
+            $updateData['rejection_reason'] = $validated['rejection_reason'];
         }
 
         $report->update($updateData);
 
-        $message = $newStatus === 'in_progress' 
-            ? 'Laporan kerusakan berhasil diproses. Status kini sedang ditangani.'
-            : 'Laporan kerusakan telah berhasil ditandai selesai.';
+        $message = match ($newStatus) {
+            'in_progress' => 'Laporan kerusakan berhasil diproses. Status kini sedang ditangani.',
+            'rejected' => 'Laporan kerusakan telah ditolak.',
+            default => 'Laporan kerusakan telah berhasil ditandai selesai.',
+        };
 
         return redirect()
             ->route('pengurus.damage_reports.index')

@@ -223,6 +223,21 @@
                                             Selesai
                                         </button>
                                     </form>
+
+                                    <!-- Tombol Tolak -->
+                                    <button type="button"
+                                            onclick="openRejectDamageModal({
+                                                actionUrl: @js(route('pengurus.damage_reports.update', $report)),
+                                                title: @js($report->title),
+                                                tenant: @js($report->tenant->full_name ?? '-'),
+                                                location: @js($report->location_label)
+                                            })"
+                                            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-600 hover:text-white border border-red-200 rounded-lg transform transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        Tolak
+                                    </button>
                                 @endif
                             </div>
                         </td>
@@ -400,6 +415,128 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' && !document.getElementById('detailModal').classList.contains('hidden')) {
         closeDetailModal();
     }
+    if (e.key === 'Escape' && !document.getElementById('rejectDamageModal').classList.contains('hidden')) {
+        closeRejectDamageModal();
+    }
 });
+
+function openRejectDamageModal(data) {
+    document.getElementById('rejectDamageForm').action = data.actionUrl;
+    document.getElementById('rejectDamageTitle').textContent = data.title;
+    document.getElementById('rejectDamageTenant').textContent = data.tenant;
+    document.getElementById('rejectDamageLocation').textContent = data.location;
+    const reasonInput = document.getElementById('rejectDamageReasonInput');
+    reasonInput.value = '';
+
+    const modal = document.getElementById('rejectDamageModal');
+    const backdrop = document.getElementById('rejectDamageBackdrop');
+    const panel = document.getElementById('rejectDamagePanel');
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    backdrop.classList.remove('opacity-100');
+    backdrop.classList.add('opacity-0');
+    panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+    panel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            backdrop.classList.remove('opacity-0');
+            backdrop.classList.add('opacity-100');
+            panel.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
+            panel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            setTimeout(() => reasonInput.focus(), 150);
+        });
+    });
+}
+
+function closeRejectDamageModal() {
+    const modal = document.getElementById('rejectDamageModal');
+    const backdrop = document.getElementById('rejectDamageBackdrop');
+    const panel = document.getElementById('rejectDamagePanel');
+
+    backdrop.classList.remove('opacity-100');
+    backdrop.classList.add('opacity-0');
+    panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+    panel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }, 280);
+}
 </script>
+
+<!-- Modal Tolak Laporan Kerusakan -->
+<div id="rejectDamageModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="rejectDamageModalHeading" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div id="rejectDamageBackdrop" onclick="closeRejectDamageModal()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs transition-opacity duration-300 ease-out opacity-0"></div>
+
+        <div id="rejectDamagePanel" class="relative z-10 w-full max-w-md bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all duration-300 ease-out opacity-0 scale-95 translate-y-4">
+            <div class="bg-indigo-700 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <h3 id="rejectDamageModalHeading" class="text-base font-bold text-white">Tolak Laporan Kerusakan</h3>
+                </div>
+                <button type="button" onclick="closeRejectDamageModal()" class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="rejectDamageForm" method="POST">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="status" value="rejected">
+
+                <div class="p-6 space-y-4">
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Laporan Penghuni</span>
+                            <p id="rejectDamageTitle" class="text-sm font-bold text-gray-900 truncate mt-0.5"></p>
+                            <p id="rejectDamageTenant" class="text-xs text-gray-500 mt-0.5"></p>
+                        </div>
+                        <span id="rejectDamageLocation" class="shrink-0 px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100"></span>
+                    </div>
+
+                    <div>
+                        <label for="rejectDamageReasonInput" class="block text-sm font-semibold text-gray-700 mb-1">
+                            Alasan Penolakan <span class="text-red-500">*</span>
+                        </label>
+                        <p class="text-xs text-gray-500 mb-2">
+                            Pesan ini akan dicatat di Riwayat Kerusakan dan dapat dilihat oleh penghuni serta pemilik kos.
+                        </p>
+                        <textarea
+                            id="rejectDamageReasonInput"
+                            name="rejection_reason"
+                            rows="4"
+                            maxlength="1000"
+                            required
+                            placeholder="Tuliskan alasan penolakan dengan jelas..."
+                            class="block w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 px-6 py-3.5 flex items-center justify-end gap-3 border-t border-gray-100">
+                    <button type="button"
+                            onclick="closeRejectDamageModal()"
+                            class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold rounded-lg transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                        Kirim Penolakan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection

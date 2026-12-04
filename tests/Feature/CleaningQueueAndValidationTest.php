@@ -376,4 +376,66 @@ class CleaningQueueAndValidationTest extends TestCase
             ->assertSee('Transfer BCA')
             ->assertSee('Sudah lunas via transfer');
     }
+
+    public function test_pengurus_can_reject_damage_report_and_it_appears_in_history_with_ditolak_status(): void
+    {
+        $pemilik = User::create([
+            'name' => 'Pemilik Damage',
+            'email' => 'pemilik_dmg_' . uniqid() . '@test.com',
+            'password' => Hash::make('password123'),
+            'role' => Role::PEMILIK,
+            'is_active' => true,
+        ]);
+        $pengurus = $this->createPengurus();
+        [$penghuniUser, $tenant, $room] = $this->createPenghuniWithRoom('K-77');
+
+        $report = \App\Models\DamageReport::create([
+            'tenant_id' => $tenant->id,
+            'room_id' => $room->id,
+            'title' => 'Lampu Teras Mati',
+            'description' => 'Lampu depan redup',
+            'location_type' => 'own_room',
+            'status' => \App\Enums\DamageReportStatus::OPEN,
+        ]);
+
+        // Laporan aktif memiliki tombol Tolak
+        $this->actingAs($pengurus)
+            ->get(route('pengurus.damage_reports.index'))
+            ->assertStatus(200)
+            ->assertSee('Tolak');
+
+        // Pengurus menolak laporan dengan alasan
+        $this->actingAs($pengurus)
+            ->put(route('pengurus.damage_reports.update', $report), [
+                'status' => 'rejected',
+                'rejection_reason' => 'Kerusakan tidak ditemukan saat dicek',
+            ])
+            ->assertRedirect(route('pengurus.damage_reports.index'));
+
+        $this->assertDatabaseHas('damage_reports', [
+            'id' => $report->id,
+            'status' => 'rejected',
+            'rejection_reason' => 'Kerusakan tidak ditemukan saat dicek',
+        ]);
+
+        // Muncul di Riwayat Kerusakan pengurus dengan status Ditolak
+        $this->actingAs($pengurus)
+            ->get(route('pengurus.damage_reports.history', ['status' => 'rejected']))
+            ->assertStatus(200)
+            ->assertSee('Lampu Teras Mati')
+            ->assertSee('Ditolak');
+
+        // Muncul juga di Riwayat Kerusakan pemilik & Laporan Kerusakan penghuni
+        $this->actingAs($pemilik)
+            ->get(route('pemilik.damage_reports.index', ['status' => 'rejected']))
+            ->assertStatus(200)
+            ->assertSee('Lampu Teras Mati')
+            ->assertSee('Ditolak');
+
+        $this->actingAs($penghuniUser)
+            ->get(route('penghuni.damage_reports.index', ['status' => 'rejected']))
+            ->assertStatus(200)
+            ->assertSee('Lampu Teras Mati')
+            ->assertSee('Ditolak');
+    }
 }
