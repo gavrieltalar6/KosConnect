@@ -16,7 +16,7 @@ class DamageReportController extends Controller
 
         $query = DamageReport::with(['tenant', 'room', 'handler']);
 
-        if ($statusFilter !== 'all' && in_array($statusFilter, ['open', 'in_progress', 'resolved', 'cancelled'])) {
+        if ($statusFilter !== 'all' && in_array($statusFilter, ['open', 'in_progress', 'resolved', 'cancelled', 'rejected'])) {
             $query->where('status', $statusFilter);
         }
 
@@ -46,6 +46,7 @@ class DamageReportController extends Controller
         $inProgressCount = DamageReport::where('status', DamageReportStatus::IN_PROGRESS->value)->count();
         $resolvedCount = DamageReport::where('status', DamageReportStatus::RESOLVED->value)->count();
         $cancelledCount = DamageReport::where('status', DamageReportStatus::CANCELLED->value)->count();
+        $rejectedCount = DamageReport::where('status', DamageReportStatus::REJECTED->value)->count();
 
         return view('pemilik.damage_reports.index', compact(
             'reports',
@@ -55,7 +56,8 @@ class DamageReportController extends Controller
             'openCount',
             'inProgressCount',
             'resolvedCount',
-            'cancelledCount'
+            'cancelledCount',
+            'rejectedCount'
         ));
     }
 }

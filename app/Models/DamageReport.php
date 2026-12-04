@@ -16,6 +16,7 @@ class DamageReport extends Model
         'location_type',
         'shared_area_detail',
         'status',
+        'rejection_reason',
         'handled_by',
         'resolved_at',
     ];

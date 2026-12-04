@@ -8,6 +8,7 @@ enum DamageReportStatus: string
     case IN_PROGRESS = 'in_progress';
     case RESOLVED = 'resolved';
     case CANCELLED = 'cancelled';
+    case REJECTED = 'rejected';
 
     public function getLabel(): string
     {
@@ -16,6 +17,7 @@ enum DamageReportStatus: string
             self::IN_PROGRESS => 'Sedang Diproses',
             self::RESOLVED => 'Selesai',
             self::CANCELLED => 'Dibatalkan',
+            self::REJECTED => 'Ditolak',
         };
     }
 }

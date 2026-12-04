@@ -4,41 +4,46 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header Card -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <h3 class="text-lg font-bold text-gray-900">Riwayat Laporan Selesai</h3>
-                <p class="text-sm text-gray-500 mt-1">Daftar arsip laporan kerusakan fasilitas kos yang telah tuntas ditangani.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    {{ $reports->total() }} Laporan Selesai
-                </span>
-                <a href="{{ route('pengurus.damage_reports.index') }}" 
-                   class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-lg transition-colors duration-150">
-                    &larr;ke Laporan Aktif
+    <!-- Filter & Search Toolbar Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('pengurus.damage_reports.history', ['status' => 'all', 'search' => $search]) }}"
+                   class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $statusFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                    Semua Riwayat ({{ $totalHistory }})
+                </a>
+                <a href="{{ route('pengurus.damage_reports.history', ['status' => 'resolved', 'search' => $search]) }}"
+                   class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $statusFilter === 'resolved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}">
+                    Selesai ({{ $resolvedCount }})
+                </a>
+                <a href="{{ route('pengurus.damage_reports.history', ['status' => 'rejected', 'search' => $search]) }}"
+                   class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $statusFilter === 'rejected' ? 'bg-red-600 text-white shadow-xs' : 'bg-red-50 text-red-700 hover:bg-red-100' }}">
+                    Ditolak ({{ $rejectedCount }})
+                </a>
+                <a href="{{ route('pengurus.damage_reports.index') }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-lg transition-colors duration-150">
+                    &larr; Laporan Aktif
                 </a>
             </div>
-        </div>
 
             <!-- Search Form -->
             <form action="{{ route('pengurus.damage_reports.history') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
                 <div class="relative flex-1 sm:flex-initial">
-                    <input type="text" 
-                           name="search" 
-                           value="{{ $search ?? '' }}" 
-                           placeholder="Cari penghuni, kamar, judul..." 
+                    <input type="text"
+                           name="search"
+                           value="{{ $search ?? '' }}"
+                           placeholder="Cari penghuni, kamar, judul..."
                            class="w-full sm:w-64 pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
-                <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-xs transition">
+                <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer">
                     Cari
                 </button>
                 @if(!empty($search))
-                    <a href="{{ route('pengurus.damage_reports.history') }}" class="px-2.5 py-1.5 text-xs text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                    <a href="{{ route('pengurus.damage_reports.history', ['status' => $statusFilter]) }}" class="px-2.5 py-1.5 text-xs text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
                         Reset
                     </a>
                 @endif
@@ -142,10 +147,20 @@
 
                         <!-- Status Badge -->
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                Selesai
-                            </span>
+                            @php
+                                $statusVal = is_string($report->status) ? $report->status : $report->status?->value;
+                            @endphp
+                            @if($statusVal === 'rejected')
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                    Ditolak
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Selesai
+                                </span>
+                            @endif
                         </td>
 
                         <!-- Aksi -->
@@ -158,9 +173,11 @@
                                         'location' => $report->location_label,
                                         'room' => $report->location_label,
                                         'handler' => $report->handler->name ?? '-',
+                                        'status_val' => $statusVal,
                                         'created_at' => $report->created_at ? $report->created_at->format('d M Y, H:i') : '-',
                                         'resolved_at' => $report->resolved_at ? $report->resolved_at->format('d M Y, H:i') : '-',
-                                        'description' => $report->description
+                                        'description' => $report->description,
+                                        'rejection_reason' => $report->rejection_reason ?? ''
                                     ]) }})"
                                     class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transform transition-all duration-150 hover:scale-105 active:scale-95 shadow-2xs hover:shadow-xs">
                                 <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -262,6 +279,12 @@
                     <div id="modalDescription" class="mt-1.5 p-3.5 bg-gray-50 rounded-xl text-sm text-gray-700 leading-relaxed whitespace-pre-line border border-gray-100">
                     </div>
                 </div>
+
+                <div id="modalRejectionBox" class="hidden">
+                    <span class="text-xs font-semibold text-red-500 uppercase tracking-wider">Alasan Penolakan</span>
+                    <div id="modalRejectionReason" class="mt-1.5 p-3.5 bg-red-50 rounded-xl text-sm text-red-700 leading-relaxed whitespace-pre-line border border-red-200">
+                    </div>
+                </div>
             </div>
 
             <div class="bg-gray-50 px-6 py-3.5 flex justify-end border-t border-gray-100">
@@ -282,6 +305,15 @@ function showReportDetail(data) {
     document.getElementById('modalHandler').textContent = data.handler;
     document.getElementById('modalResolvedAt').textContent = data.resolved_at;
     document.getElementById('modalDescription').textContent = data.description;
+
+    const rejBox = document.getElementById('modalRejectionBox');
+    const rejText = document.getElementById('modalRejectionReason');
+    if (data.status_val === 'rejected' && data.rejection_reason) {
+        rejText.textContent = data.rejection_reason;
+        rejBox.classList.remove('hidden');
+    } else {
+        rejBox.classList.add('hidden');
+    }
     
     const modal = document.getElementById('detailModal');
     const backdrop = document.getElementById('detailBackdrop');

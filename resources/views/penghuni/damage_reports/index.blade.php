@@ -47,6 +47,10 @@
                class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $currentStatus === 'cancelled' ? 'bg-gray-700 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
                 Dibatalkan
             </a>
+            <a href="{{ route('penghuni.damage_reports.index', ['status' => 'rejected']) }}"
+               class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {{ $currentStatus === 'rejected' ? 'bg-red-600 text-white shadow-xs' : 'bg-red-50 text-red-700 hover:bg-red-100' }}">
+                Ditolak
+            </a>
         </div>
     </div>
 
@@ -152,9 +156,14 @@
                                     Selesai
                                 </span>
                             @elseif($statusVal === 'cancelled')
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                                    Dibatalkan
+                                </span>
+                            @elseif($statusVal === 'rejected')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
                                     <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                    Dibatalkan
+                                    Ditolak
                                 </span>
                             @else
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
@@ -177,7 +186,8 @@
                                             'status_val' => $statusVal,
                                             'handler' => $report->handler->name ?? 'Belum ada',
                                             'resolved_at' => $report->resolved_at ? $report->resolved_at->format('d M Y, H:i') : '-',
-                                            'description' => $report->description
+                                            'description' => $report->description,
+                                            'rejection_reason' => $report->rejection_reason ?? ''
                                         ]) }})"
                                         class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transform transition-all duration-150 hover:scale-105 active:scale-95 shadow-2xs hover:shadow-xs">
                                     <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -295,6 +305,12 @@
                     <div id="modalDescription" class="mt-1.5 p-3.5 bg-gray-50 rounded-xl text-sm text-gray-700 leading-relaxed whitespace-pre-line border border-gray-100">
                     </div>
                 </div>
+
+                <div id="modalRejectionBox" class="hidden">
+                    <span class="text-xs font-semibold text-red-500 uppercase tracking-wider">Alasan Penolakan</span>
+                    <div id="modalRejectionReason" class="mt-1.5 p-3.5 bg-red-50 rounded-xl text-sm text-red-700 leading-relaxed whitespace-pre-line border border-red-200">
+                    </div>
+                </div>
             </div>
 
             <div class="bg-gray-50 px-6 py-3.5 flex justify-end border-t border-gray-100">
@@ -321,13 +337,22 @@ function showDetailModal(data) {
         statusElem.className = 'text-xs font-bold text-blue-600 mt-0.5';
     } else if (data.status_val === 'resolved') {
         statusElem.className = 'text-xs font-bold text-emerald-600 mt-0.5';
-    } else if (data.status_val === 'cancelled') {
+    } else if (data.status_val === 'cancelled' || data.status_val === 'rejected') {
         statusElem.className = 'text-xs font-bold text-red-600 mt-0.5';
     } else {
         statusElem.className = 'text-xs font-bold text-gray-600 mt-0.5';
     }
 
     document.getElementById('modalDescription').textContent = data.description;
+
+    const rejBox = document.getElementById('modalRejectionBox');
+    const rejText = document.getElementById('modalRejectionReason');
+    if (data.status_val === 'rejected' && data.rejection_reason) {
+        rejText.textContent = data.rejection_reason;
+        rejBox.classList.remove('hidden');
+    } else {
+        rejBox.classList.add('hidden');
+    }
     
     const modal = document.getElementById('detailModal');
     const backdrop = document.getElementById('detailBackdrop');
