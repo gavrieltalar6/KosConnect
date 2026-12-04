@@ -30,7 +30,7 @@ class Tenant extends Model
         'check_in_date' => 'date',
         'due_day' => 'integer',
         'is_reminder_active' => 'boolean',
-        'telegram_chat_id' => 'integer',
+        'telegram_chat_id' => 'string',
     ];
 
     public function user()
