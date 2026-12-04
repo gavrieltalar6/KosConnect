@@ -11,7 +11,9 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use Notifiable;    protected $table = 'users';
+    use Notifiable;
+
+    protected $table = 'users';
     protected $primaryKey = 'id';
 
     protected $fillable = [
@@ -32,7 +34,7 @@ class User extends Authenticatable
     protected $casts = [
         'role' => Role::class,
         'is_active' => 'boolean',
-        'telegram_chat_id' => 'integer',
+        'telegram_chat_id' => 'string',
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
