@@ -17,7 +17,17 @@ class TelegramWebhookController extends Controller
             abort(403);
         }
 
-        $bot->handleUpdate($request->all());
+        // Gunakan JSON_BIGINT_AS_STRING agar chat_id 10-digit tidak berubah menjadi float/overflow di PHP 32-bit
+        $rawContent = $request->getContent();
+        $update = $rawContent !== ''
+            ? json_decode($rawContent, true, 512, JSON_BIGINT_AS_STRING)
+            : $request->all();
+
+        if (! is_array($update)) {
+            $update = [];
+        }
+
+        $bot->handleUpdate($update);
 
         // Selalu 200 supaya Telegram tidak mengulang kirim update yang sama
         return response()->json(['ok' => true]);
