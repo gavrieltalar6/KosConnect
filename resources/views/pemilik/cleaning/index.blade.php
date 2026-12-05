@@ -75,13 +75,10 @@
                             Keberadaan Penghuni
                         </th>
                         <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Pengurus Peninjau
-                        </th>
-                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             Status
                         </th>
-                        <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Catatan
+                        <th scope="col" class="px-6 py-3.5 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            Aksi
                         </th>
                     </tr>
                 </thead>
@@ -133,20 +130,6 @@
                                 @endif
                             </td>
 
-                            <!-- Pengurus Peninjau -->
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                @if($schedule->reviewer)
-                                    <div class="flex items-center gap-2">
-                                        <div class="w-7 h-7 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center text-xs font-bold">
-                                            {{ strtoupper(substr($schedule->reviewer->name, 0, 1)) }}
-                                        </div>
-                                        <span class="text-xs font-semibold text-gray-800">{{ $schedule->reviewer->name }}</span>
-                                    </div>
-                                @else
-                                    <span class="text-xs text-gray-400 italic">Belum ditinjau</span>
-                                @endif
-                            </td>
-
                             <!-- Status -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @php
@@ -162,6 +145,11 @@
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                                         Disetujui
+                                    </span>
+                                @elseif($statusVal === 'rescheduled')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                        Dijadwalkan Ulang
                                     </span>
                                 @elseif($statusVal === 'done')
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -180,14 +168,21 @@
                                 @endif
                             </td>
 
-                            <!-- Catatan -->
-                            <td class="px-6 py-4 text-sm text-gray-600 max-w-xs break-words">
-                                {{ $schedule->note ?? '-' }}
+                            <!-- Aksi -->
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <button type="button" onclick="openCleaningDetailModal({{ $schedule->id }})"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-200 transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    Detail
+                                </button>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-16 text-center">
+                            <td colspan="6" class="px-6 py-16 text-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 mb-3">
                                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,4 +215,201 @@
         @endif
     </div>
 </div>
+
+{{-- Modal Detail Pembersihan --}}
+@foreach($schedules as $schedule)
+@php
+    $statusVal = is_string($schedule->status) ? $schedule->status : $schedule->status?->value;
+    $roomNumber = $schedule->room?->room_number ?? $schedule->tenant?->room?->room_number ?? '-';
+@endphp
+<div id="cleaningDetailModal-{{ $schedule->id }}" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4 py-6">
+        <div class="cleaningDetailBackdrop fixed inset-0 bg-gray-900/60 backdrop-blur-xs opacity-0 transition-opacity duration-300"
+             onclick="closeCleaningDetailModal({{ $schedule->id }})"></div>
+
+        <div class="cleaningDetailPanel relative bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-left transform opacity-0 scale-95 translate-y-4 transition-all duration-300">
+            {{-- Header --}}
+            <div class="bg-indigo-700 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5-6v16H4V4h16z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-white truncate">Detail Jadwal Kebersihan</h3>
+                        <p class="text-[11px] text-indigo-200 truncate">Kamar {{ $roomNumber }} • {{ $schedule->tenant->full_name ?? 'Penghuni' }}</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCleaningDetailModal({{ $schedule->id }})"
+                        class="text-indigo-200 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            {{-- Body --}}
+            <div class="p-6 space-y-4 text-sm">
+                {{-- Status & Tanggal Ajuan --}}
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        @if($statusVal === 'pending')
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                Pending
+                            </span>
+                        @elseif($statusVal === 'approved')
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                Disetujui
+                            </span>
+                        @elseif($statusVal === 'rescheduled')
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                Dijadwalkan Ulang
+                            </span>
+                        @elseif($statusVal === 'done')
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Selesai
+                            </span>
+                        @elseif($statusVal === 'rejected')
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                Ditolak
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                                {{ ucfirst($statusVal ?? '-') }}
+                            </span>
+                        @endif
+                    </div>
+                    <span class="text-xs text-gray-400">
+                        Diajukan {{ $schedule->created_at->translatedFormat('d M Y, H:i') }}
+                    </span>
+                </div>
+
+                {{-- Grid Informasi Utama --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5">
+                        <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Penghuni</div>
+                        <div class="font-bold text-gray-900 mt-1">{{ $schedule->tenant->full_name ?? 'Penghuni tidak ditemukan' }}</div>
+                        @if($schedule->tenant?->phone)
+                            <div class="text-xs text-gray-500 mt-0.5">{{ $schedule->tenant->phone }}</div>
+                        @endif
+                    </div>
+
+                    <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5">
+                        <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Kamar & Keberadaan</div>
+                        <div class="font-bold text-indigo-700 mt-1">Kamar {{ $roomNumber }}</div>
+                        <div class="text-xs text-gray-600 mt-0.5">
+                            {{ $schedule->presence_status->value === 'occupied' ? 'Penghuni di Tempat' : 'Penghuni Tidak di Tempat' }}
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5">
+                        <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Jadwal Diminta</div>
+                        <div class="font-bold text-gray-900 mt-1">{{ $schedule->requested_date->translatedFormat('d M Y') }}</div>
+                        <div class="text-xs text-gray-500 mt-0.5">{{ \Carbon\Carbon::parse($schedule->requested_time)->format('H:i') }} WIB</div>
+                    </div>
+
+                    <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5">
+                        <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Pengurus Peninjau</div>
+                        @if($schedule->reviewer)
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <div class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0">
+                                    {{ strtoupper(substr($schedule->reviewer->name, 0, 1)) }}
+                                </div>
+                                <span class="font-bold text-gray-900 text-xs">{{ $schedule->reviewer->name }}</span>
+                            </div>
+                        @else
+                            <div class="text-xs text-gray-400 italic mt-1.5">Belum ditinjau</div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Jadwal Pengganti (jika dijadwalkan ulang) --}}
+                @if($schedule->rescheduled_date || $schedule->rescheduled_time)
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">Jadwal Pengganti</div>
+                        <div class="text-xs font-semibold text-indigo-900 mt-1">
+                            {{ $schedule->rescheduled_date ? \Carbon\Carbon::parse($schedule->rescheduled_date)->translatedFormat('d M Y') : '-' }}
+                            @if($schedule->rescheduled_time)
+                                • {{ \Carbon\Carbon::parse($schedule->rescheduled_time)->format('H:i') }} WIB
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Detail / Catatan Pembersihan --}}
+                <div class="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5">
+                    <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Detail / Catatan Pembersihan</div>
+                    <p class="text-xs text-gray-700 leading-relaxed whitespace-pre-line">{{ $schedule->note ?: 'Tidak ada catatan tambahan.' }}</p>
+                </div>
+
+                {{-- Alasan Penolakan (khusus status ditolak) --}}
+                @if($statusVal === 'rejected')
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-3.5">
+                        <div class="text-[11px] font-bold text-red-700 uppercase tracking-wider mb-1">Alasan Penolakan</div>
+                        <p class="text-xs text-red-800 leading-relaxed whitespace-pre-line">{{ $schedule->rejection_reason ?: 'Tidak ada alasan penolakan yang dicatat.' }}</p>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Footer --}}
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end">
+                <button type="button" onclick="closeCleaningDetailModal({{ $schedule->id }})"
+                        class="px-4 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@endforeach
 @endsection
+
+@push('scripts')
+<script>
+    function openCleaningDetailModal(id) {
+        const modal = document.getElementById('cleaningDetailModal-' + id);
+        if (!modal) return;
+
+        const backdrop = modal.querySelector('.cleaningDetailBackdrop');
+        const panel = modal.querySelector('.cleaningDetailPanel');
+
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
+                panel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            });
+        });
+    }
+
+    function closeCleaningDetailModal(id) {
+        const modal = document.getElementById('cleaningDetailModal-' + id);
+        if (!modal) return;
+
+        const backdrop = modal.querySelector('.cleaningDetailBackdrop');
+        const panel = modal.querySelector('.cleaningDetailPanel');
+
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+        panel.classList.add('opacity-0', 'scale-95', 'translate-y-4');
+
+        setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('[id^="cleaningDetailModal-"]:not(.hidden)').forEach((modal) => {
+                const id = modal.id.replace('cleaningDetailModal-', '');
+                closeCleaningDetailModal(id);
+            });
+        }
+    });
+</script>
+@endpush

@@ -98,7 +98,7 @@
                     <div class="mb-4">
                         <h5 class="text-sm font-bold text-gray-800">Ubah Password</h5>
                         <p class="text-xs text-gray-500 mt-0.5">
-                            Kosongkan kedua kolom di bawah jika tidak ingin mengubah password. Jika ingin mengubah, masukkan password baru sebanyak <strong>2 kali</strong> dan pastikan sama. Setelah password diubah, Anda akan otomatis keluar dan diminta login ulang dengan password baru.
+                            Kosongkan kedua kolom di bawah jika tidak ingin mengubah password. Jika ingin mengubah, masukkan password baru sebanyak <strong>2 kali</strong> dan pastikan sama.
                         </p>
                     </div>
 

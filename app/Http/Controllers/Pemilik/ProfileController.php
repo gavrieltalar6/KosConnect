@@ -64,17 +64,11 @@ class ProfileController extends Controller
         $user->update($data);
 
         if ($passwordChanged) {
-            $user->forceFill(['remember_token' => Str::random(60)])->save();
-            AuthController::invalidateSessionWithStatus(
-                $request,
-                'Password akun pemilik berhasil diubah. Silakan login kembali menggunakan password baru Anda.'
-            );
-
-            return redirect()->route('login');
+            AuthController::syncSessionPasswordHash($request, $user->fresh());
         }
 
         return redirect()->route('pemilik.profile.edit')
-            ->with('success', 'Profil pemilik berhasil diperbarui.');
+            ->with('success', $passwordChanged ? 'Profil dan password pemilik berhasil diperbarui.' : 'Profil pemilik berhasil diperbarui.');
     }
 
     public function disconnectTelegram(TelegramBotService $bot)

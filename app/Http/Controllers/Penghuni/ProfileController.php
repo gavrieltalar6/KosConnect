@@ -33,6 +33,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'origin_address' => ['required', 'string'],
             'guardian_phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'password' => ['nullable', 'required_with:password_confirmation', 'string', 'min:6', 'confirmed'],
@@ -41,6 +42,9 @@ class ProfileController extends Controller
             'email.required' => 'Email penghuni wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
+            'phone.required' => 'No. HP pribadi wajib diisi.',
+            'phone.regex' => 'No. HP pribadi hanya boleh berisi angka.',
+            'phone.max' => 'No. HP pribadi maksimal 20 karakter.',
             'origin_address.required' => 'Alamat asal wajib diisi.',
             'guardian_phone.required' => 'No. HP orang tua / wali wajib diisi.',
             'guardian_phone.regex' => 'No. HP orang tua / wali hanya boleh berisi angka.',
@@ -64,6 +68,7 @@ class ProfileController extends Controller
 
             $tenant->update([
                 'full_name' => $validated['name'],
+                'phone' => $validated['phone'],
                 'origin_address' => $validated['origin_address'],
                 'guardian_phone' => $validated['guardian_phone'],
             ]);
