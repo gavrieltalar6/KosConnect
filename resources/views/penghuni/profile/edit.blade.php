@@ -35,7 +35,7 @@
             </svg>
             <div>
                 <h4 class="text-base font-bold text-white">Pengaturan Akun Penghuni</h4>
-                <p class="text-xs text-indigo-100">Perbarui nama, email login, data kontak wali, atau password akun Anda.</p>
+                <p class="text-xs text-indigo-100">Perbarui nama, email login, nomor HP pribadi & wali, alamat asal, atau password akun Anda.</p>
             </div>
         </div>
 
@@ -100,23 +100,44 @@
                         >{{ old('origin_address', $tenant->origin_address) }}</textarea>
                     </div>
 
-                    <div>
-                        <label for="guardian_phone" class="block text-sm font-semibold text-gray-700 mb-1">
-                            No. HP Orang Tua / Wali <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="tel"
-                            inputmode="numeric"
-                            pattern="[0-9]+"
-                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                            id="guardian_phone"
-                            name="guardian_phone"
-                            value="{{ old('guardian_phone', $tenant->guardian_phone) }}"
-                            required
-                            maxlength="20"
-                            class="block w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                            placeholder="Contoh: 081234567890"
-                        >
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="phone" class="block text-sm font-semibold text-gray-700 mb-1">
+                                No. HP Pribadi <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="tel"
+                                inputmode="numeric"
+                                pattern="[0-9]+"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                id="phone"
+                                name="phone"
+                                value="{{ old('phone', $tenant->phone) }}"
+                                required
+                                maxlength="20"
+                                class="block w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                                placeholder="Contoh: 081234567890"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="guardian_phone" class="block text-sm font-semibold text-gray-700 mb-1">
+                                No. HP Orang Tua / Wali <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="tel"
+                                inputmode="numeric"
+                                pattern="[0-9]+"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                id="guardian_phone"
+                                name="guardian_phone"
+                                value="{{ old('guardian_phone', $tenant->guardian_phone) }}"
+                                required
+                                maxlength="20"
+                                class="block w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                                placeholder="Contoh: 081234567890"
+                            >
+                        </div>
                     </div>
                 </div>
 
