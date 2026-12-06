@@ -131,12 +131,6 @@
                             {{ $tenant->check_in_date ? $tenant->check_in_date->format('d M Y') : '-' }}
                         </p>
                     </div>
-                    <div>
-                        <span class="text-[11px] font-semibold text-gray-400 uppercase">Tanggal Jatuh Tempo</span>
-                        <p class="text-sm font-semibold text-gray-900 mt-0.5">
-                            Setiap tanggal {{ $tenant->due_day }}
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>

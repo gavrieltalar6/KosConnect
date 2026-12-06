@@ -38,7 +38,6 @@ class TenantController extends Controller
             'guardian_phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'room_id' => ['nullable', 'exists:rooms,id'],
             'check_in_date' => ['required', 'date'],
-            'due_day' => ['required', 'integer', 'between:1,28'],
         ];
 
         if ($request->filled('password_confirmation')) {
@@ -74,7 +73,7 @@ class TenantController extends Controller
                 'origin_address' => $validated['origin_address'],
                 'guardian_phone' => $validated['guardian_phone'],
                 'check_in_date' => $validated['check_in_date'],
-                'due_day' => $validated['due_day'],
+                'due_day' => min(\Carbon\Carbon::parse($validated['check_in_date'])->day, 28),
                 'status' => TenantStatus::ACTIVE,
             ]);
 
@@ -105,7 +104,6 @@ class TenantController extends Controller
             'guardian_phone' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20'],
             'room_id' => ['nullable', 'exists:rooms,id'],
             'check_in_date' => ['required', 'date'],
-            'due_day' => ['required', 'integer', 'between:1,28'],
             'status' => ['required', Rule::enum(TenantStatus::class)],
         ], [
             'phone.regex' => 'Nomor HP hanya boleh berisi angka.',

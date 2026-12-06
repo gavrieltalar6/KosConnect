@@ -188,23 +188,6 @@
                 </div>
             </div>
 
-            <div class="mb-6">
-                <label for="due_day" class="block text-sm font-medium text-gray-700">
-                    Tanggal Jatuh Tempo Bulanan (1-28) <span class="text-red-500">*</span>
-                </label>
-                <input
-                    type="number"
-                    id="due_day"
-                    name="due_day"
-                    min="1"
-                    max="28"
-                    value="{{ old('due_day', 10) }}"
-                    required
-                    class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                >
-                <span class="text-xs text-gray-500 mt-1 block">Tanggal rutin penagihan sewa kamar setiap bulan.</span>
-            </div>
-
             <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-gray-200">
                 <a href="{{ route('pemilik.tenants.index') }}" class="w-full sm:w-auto text-center px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm font-medium transition">
                     Batal
