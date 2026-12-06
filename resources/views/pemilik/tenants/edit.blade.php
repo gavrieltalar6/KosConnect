@@ -154,37 +154,18 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                <div>
-                    <label for="check_in_date" class="block text-sm font-medium text-gray-700">
-                        Tanggal Check-In <span class="text-red-500">*</span>
-                    </label>
-                    <input
-                        type="date"
-                        id="check_in_date"
-                        name="check_in_date"
-                        value="{{ old('check_in_date', $tenant->check_in_date->format('Y-m-d')) }}"
-                        required
-                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    >
-                </div>
-
-                <div>
-                    <label for="due_day" class="block text-sm font-medium text-gray-700">
-                        Tanggal Jatuh Tempo (1-28) <span class="text-red-500">*</span>
-                    </label>
-                    <input
-                        type="number"
-                        id="due_day"
-                        name="due_day"
-                        min="1"
-                        max="28"
-                        value="{{ old('due_day', $tenant->due_day) }}"
-                        required
-                        class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    >
-                    <span class="text-xs text-gray-500 mt-1 block">Tanggal rutin tagihan tiap bulan.</span>
-                </div>
+            <div class="mb-6">
+                <label for="check_in_date" class="block text-sm font-medium text-gray-700">
+                    Tanggal Check-In <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="date"
+                    id="check_in_date"
+                    name="check_in_date"
+                    value="{{ old('check_in_date', $tenant->check_in_date->format('Y-m-d')) }}"
+                    required
+                    class="mt-1 block w-full border border-gray-300 rounded-md p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                >
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-gray-200">
