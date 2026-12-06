@@ -24,8 +24,8 @@ Route::middleware(['role:pemilik,pengurus'])->prefix('pemilik')->name('pemilik.'
     Route::get('invoices/{invoice}/payment', [PaymentController::class, 'create'])->name('invoices.payment.create');
     Route::post('invoices/{invoice}/payment', [PaymentController::class, 'store'])->name('invoices.payment.store');
 
-    // Manajemen Penghuni (Pemilik & Pengurus dapat melihat, membuat akun penghuni, dan mengubah data)
-    Route::resource('tenants', \App\Http\Controllers\Pemilik\TenantController::class)->except(['destroy']);
+    // Manajemen Penghuni (Pemilik & Pengurus memiliki akses penuh termasuk hapus penghuni)
+    Route::resource('tenants', \App\Http\Controllers\Pemilik\TenantController::class);
     Route::put('tenants/{tenant}/deactivate', [\App\Http\Controllers\Pemilik\TenantController::class, 'deactivate'])->name('tenants.deactivate');
     Route::put('tenants/{tenant}/activate', [\App\Http\Controllers\Pemilik\TenantController::class, 'activate'])->name('tenants.activate');
 });
@@ -41,9 +41,6 @@ Route::middleware(['role:pemilik'])->prefix('pemilik')->name('pemilik.')->group(
     Route::get('/damage-reports', [\App\Http\Controllers\Pemilik\DamageReportController::class, 'index'])->name('damage_reports.index');
     Route::get('/reminders', [\App\Http\Controllers\Pengurus\ReminderController::class, 'index'])->name('reminders.index');
     Route::resource('rooms', \App\Http\Controllers\Pemilik\RoomController::class)->except(['show']);
-
-    // Hapus penghuni (eksklusif pemilik)
-    Route::delete('tenants/{tenant}', [\App\Http\Controllers\Pemilik\TenantController::class, 'destroy'])->name('tenants.destroy');
 
     // Laporan Kebersihan (Pemilik)
     Route::get('/cleaning-reports', [\App\Http\Controllers\Pemilik\CleaningReportController::class, 'index'])->name('cleaning_reports.index');
